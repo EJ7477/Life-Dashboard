@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week Rings · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap">
+<div id="nav"></div>
+<div class="row between" style="margin-bottom:22px">
+  <div><h1>Week rings</h1><p class="sub" id="range" style="margin:0"></p></div>
+  <div class="weekbtns"><button id="prev" aria-label="Previous week">&#8249;</button><button id="next" aria-label="Next week">&#8250;</button></div>
+</div>
+<div data-sec="days" data-secname="Week rings"><div class="days7" id="days"></div></div>
+<div data-sec="stats" data-secname="Week stats"><div class="grid g3" style="margin-top:24px" id="stats" data-items></div></div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('week.html');
+let mon = EJ.mondayOf(EJ.now());
+function draw() {
+  const days = EJ.week(mon), tk = EJ.todayKey();
+  document.getElementById('range').textContent = EJ.nice(mon) + ' to ' + EJ.nice(EJ.addDays(mon, 6));
+  document.getElementById('days').innerHTML = days.map(d => {
+    const dots = EJ.habitsOn(d.key).filter(h => h.scored && !(h.workoutOnly && !d.workoutDay) && !EJ.scoreOff(h.id, d.key)).map(h => '<i class="' + (d.c[h.id] ? 'on' : '') + '"></i>').join('');
+    return '<div class="daycard ' + (d.key === tk ? 'today' : '') + '"><div class="d">' + EJ.DAYS[d.date.getDay()] + ' ' + d.date.getDate() + '</div>' +
+      '<div class="ring">' + EJ.ring(d.score, 104, 11) + '<div class="c"><b style="font-size:20px">' + EJ.pct(d.score) + '</b></div></div>' +
+      '<div class="mini">' + dots + '</div></div>';
+  }).join('');
+  const logged = days.filter(d => d.logged).length, a = EJ.avg(days);
+  const best = days.filter(d => d.score != null).sort((x, y) => y.score - x.score)[0];
+  document.getElementById('stats').innerHTML =
+    '<div class="card stat"><div class="lbl">Week average</div><div class="val">' + EJ.pct(a) + '</div><div class="note">across logged days</div></div>' +
+    '<div class="card stat"><div class="lbl">Days logged</div><div class="val">' + logged + ' of 7</div><div class="note">at least one tick</div></div>' +
+    '<div class="card stat"><div class="lbl">Best day</div><div class="val">' + (best ? EJ.DAYS[best.date.getDay()] : '-') + '</div><div class="note">' + (best ? EJ.pct(best.score) : 'nothing logged') + '</div></div>';
+}
+document.getElementById('prev').onclick = () => { mon = EJ.addDays(mon, -7); draw(); };
+document.getElementById('next').onclick = () => { mon = EJ.addDays(mon, 7); draw(); };
+draw();
+</script></body></html>

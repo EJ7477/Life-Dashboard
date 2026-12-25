@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap">
+<div id="nav"></div>
+<h1>Money</h1>
+<p class="sub">Starter emergency fund first, then a Roth IRA. Log each payment below.</p>
+<div class="grid g2" data-sec="fund" data-secname="Emergency fund and monthly plan">
+  <div class="card">
+    <h2>Starter emergency fund</h2>
+    <div class="row" style="gap:24px;flex-wrap:wrap"><div class="ring" id="ring"></div>
+      <div style="flex:1;min-width:200px">
+        <div class="field"><label>Target ($)</label><input type="number" min="0" id="target"></div>
+        <div class="field"><label>Saved so far ($)</label><input type="number" min="0" id="saved"></div>
+        <div class="muted" id="left"></div>
+      </div></div>
+  </div>
+  <div class="card">
+    <h2>Monthly plan</h2>
+    <div class="field"><label>Income floor ($ per month)</label><input type="number" min="0" id="floor"></div>
+    <div class="field"><label>Roth IRA contribution ($ per month)</label><input type="number" min="0" id="roth"></div>
+    <div class="dim" style="font-size:13px">Roth starts after the emergency fund. Floor is a low-end tree trimming estimate.</div>
+  </div>
+</div>
+<div class="grid g2 money2" style="margin-top:20px;grid-template-columns:1fr 1.4fr" data-sec="log" data-secname="Income log">
+  <div class="card"><h2>Income by month</h2><table id="months"></table></div>
+  <div class="card">
+    <h2>Income log</h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr 2fr auto;gap:10px;align-items:end;margin-bottom:12px" id="form">
+      <div><label>Date</label><input type="date" id="ld"></div><div><label>Source</label><input type="text" id="ls"></div>
+      <div><label>Amount</label><input type="number" id="la" min="0" step="0.01"></div><div><label>Note</label><input type="text" id="ln"></div>
+      <button class="btn" id="add">Add</button>
+    </div>
+    <table id="log"></table>
+  </div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('money.html');
+const M = EJ.S.money, $ = id => document.getElementById(id);
+const usd = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n * 100) / 100).toLocaleString();
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function draw() {
+  const p = M.target ? Math.min(1, M.saved / M.target) : 0;
+  $('ring').innerHTML = EJ.ring(p, 130, 13) + '<div class="c"><b style="font-size:24px">' + Math.round(p * 100) + '%</b></div>';
+  $('left').textContent = usd(Math.max(0, M.target - M.saved)) + ' left to save';
+  const now = EJ.now(), months = [];
+  for (let i = 0; i < 3; i++) months.push(new Date(2026, 10 + i, 1));
+  $('months').innerHTML = '<tr><th>Month</th><th>Income</th><th>vs floor</th></tr>' + months.map(m => {
+    const pre = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0');
+    const sum = M.log.filter(x => x.date.slice(0, 7) === pre).reduce((s, x) => s + x.amount, 0);
+    return '<tr><td>' + EJ.MONTHS[m.getMonth()] + ' ' + m.getFullYear() + '</td><td>' + (sum ? usd(sum) : '-') + '</td><td class="muted">' + usd(sum - M.incomeFloor) + '</td></tr>';
+  }).join('');
+  const rows = M.log.map((x, i) => [x, i]).sort((a, b) => b[0].date.localeCompare(a[0].date));
+  $('log').innerHTML = rows.length ? '<tr><th>Date</th><th>Source</th><th>Amount</th><th>Note</th><th></th></tr>' + rows.map(r => '<tr><td>' + r[0].date + '</td><td>' + esc(r[0].source) + '</td><td>' + usd(r[0].amount) + '</td><td class="muted">' + esc(r[0].note) + '</td><td><button class="btn ghost" data-del="' + r[1] + '" style="padding:6px 14px">x</button></td></tr>').join('') : '<tr><td class="dim">No payments yet. Example: tree trimming, 480, weekly pay.</td></tr>';
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { M.log.splice(+b.dataset.del, 1); EJ.save(); draw(); });
+}
+[['target', 'target'], ['saved', 'saved'], ['floor', 'incomeFloor'], ['roth', 'roth']].forEach(f => { $(f[0]).value = M[f[1]]; $(f[0]).onchange = () => { M[f[1]] = Math.max(0, +$(f[0]).value || 0); EJ.save(); draw(); }; });
+$('ld').value = EJ.todayKey();
+$('add').onclick = () => { const a = +$('la').value; if (!$('ld').value || !(a > 0)) return; M.log.push({ date: $('ld').value, source: $('ls').value.trim(), amount: a, note: $('ln').value.trim() }); $('ls').value = $('la').value = $('ln').value = ''; EJ.save(); draw(); };
+draw();
+</script></body></html>

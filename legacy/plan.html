@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body class="has-savebar"><div class="wrap plan">
+<div id="nav"></div>
+
+<div class="row between" style="margin-bottom:14px;align-items:flex-start">
+  <div><div class="muted" id="dateLine"></div><h1 id="title">Plan</h1></div>
+  <div class="weekbtns"><button id="prev" aria-label="Previous day">&#8249;</button><button id="next" aria-label="Next day">&#8250;</button></div>
+</div>
+<div class="row between" style="margin-bottom:18px;flex-wrap:wrap;gap:10px">
+  <div class="seg" id="modeSeg" role="group" aria-label="Which check-in">
+    <button data-mode="morning">Morning plan</button><button data-mode="after">After-work update</button>
+  </div>
+  <a href="#" class="muted" id="todayLink" style="font-size:13px;font-weight:600"></a>
+</div>
+
+<div class="card" style="padding:20px 22px;margin-bottom:18px" data-sec="cal" data-secname="Calendar">
+  <b id="calTitle">Today on your calendar</b><div class="dim" style="font-size:12px;margin-top:2px" id="calNote"></div>
+  <div class="strip" id="strip"></div>
+  <div class="striplbl"><span>5 AM</span><span>11 AM</span><span>5 PM</span><span>11 PM</span></div>
+  <div class="callist" id="calList" style="display:none"></div>
+  <div class="gaps" id="gaps"></div>
+</div>
+
+<div data-sec="suggest" data-secname="Suggest and talk">
+<div class="talk-pair"><button class="btn ghost" id="suggest">Suggest my day</button><button class="btn ghost" id="talkPlanBtn">🎤 Talk my plan</button></div>
+<div id="talkPlanHost"></div>
+<div id="suggestBox"></div>
+</div>
+
+<div data-sec="subjects" data-secname="What will you do?">
+<div class="row between" style="margin:6px 4px 12px">
+  <h2 style="margin:0">What will you do?</h2>
+  <button class="chip small" id="editSubjects">Edit subjects</button>
+</div>
+<p class="dim" id="modeHint" style="margin:0 4px 14px;font-size:13px"></p>
+<div class="subjects" id="cards"></div>
+</div>
+</div>
+
+<div class="savebar"><div class="in">
+  <div class="totals" id="totals"></div>
+  <button class="btn big" id="save">Save plan</button>
+  <div class="status" id="status"></div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
+</body></html>

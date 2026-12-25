@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habit Grid · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap">
+<div id="nav"></div>
+<div class="row between" style="margin-bottom:22px">
+  <div><h1>Habit grid</h1><p class="sub" id="range" style="margin:0"></p></div>
+  <div class="weekbtns"><button id="prev" aria-label="Previous week">&#8249;</button><button id="next" aria-label="Next week">&#8250;</button></div>
+</div>
+<div data-sec="grid" data-secname="Habit grid" data-editor="habits"><div class="card"><div class="hg" id="hg"></div></div></div>
+<p class="dim" style="margin-top:16px" data-sec="tip" data-secname="Tip">Tap any circle to tick or untick it. Dim circles are days that have not happened yet. Workout counts only on Tue, Thu and Sat.</p>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('grid.html');
+let mon = EJ.mondayOf(EJ.now());
+function draw() {
+  const days = EJ.week(mon), tk = EJ.todayKey();
+  document.getElementById('range').textContent = EJ.nice(mon) + ' to ' + EJ.nice(EJ.addDays(mon, 6));
+  let h = '<div></div>' + days.map(d => '<div class="dh ' + (d.key === tk ? 'today' : '') + '">' + EJ.DAYS[d.date.getDay()] + '</div>').join('') + '<div class="dh" style="text-align:left;padding-left:18px">This week</div>';
+  const seen = {}, rowsH = [];
+  days.forEach(d => EJ.habitsOn(d.key).forEach(x => { if (!seen[x.id]) { seen[x.id] = 1; rowsH.push(x); } }));
+  rowsH.sort((a, b) => (b.scored ? 1 : 0) - (a.scored ? 1 : 0)).forEach(hb => {
+    let hit = 0, poss = 0;
+    const cells = days.map(d => {
+      const na = (hb.workoutOnly && !d.workoutDay) || !EJ.habitOn(hb, d.key), on = !!d.c[hb.id], fut = d.key > tk, off = !na && EJ.scoreOff(hb.id, d.key);
+      if (!na && !off) { poss++; if (on) hit++; }
+      return '<div class="cell"><div class="dot ' + (na ? 'na' : on ? 'on' : fut ? 'fut' : '') + (off ? ' off' : '') + '" data-k="' + d.key + '" data-id="' + hb.id + '"' + (na ? ' data-na="1"' : '') + '>' + EJ.CHECK + '</div></div>';
+    }).join('');
+    const p = poss ? hit / poss : 0;
+    h += '<div style="font-weight:600;font-size:14px">' + EJ.esc(hb.name) + '</div>' + cells +
+      '<div class="bars row" style="padding-left:18px"><div class="bar" style="flex:1"><i style="width:' + Math.round(p * 100) + '%"></i></div><b style="width:42px;text-align:right;font-size:13px">' + Math.round(p * 100) + '%</b></div>';
+  });
+  document.getElementById('hg').innerHTML = h;
+  document.querySelectorAll('.hg .dot').forEach(el => el.onclick = () => { if (el.dataset.na) return; EJ.toggle(el.dataset.k, el.dataset.id); draw(); });
+}
+document.getElementById('prev').onclick = () => { mon = EJ.addDays(mon, -7); draw(); };
+document.getElementById('next').onclick = () => { mon = EJ.addDays(mon, 7); draw(); };
+draw();
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brain Dump · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:620px">
+<div id="nav"></div>
+<h1>Brain Dump</h1>
+<p class="sub">Talk about anything. It sorts it for you: to-dos, your plan, what you already did, your Deep Log and your reasons. Every change can be undone.</p>
+<div id="dumpHost" data-sec="dump" data-secname="Brain dump"></div>
+<div data-sec="todos" data-secname="Open to-dos">
+<h2 style="margin:30px 4px 12px">Open to-dos</h2>
+<div class="stack" id="todoList"></div>
+</div>
+<div data-sec="history" data-secname="Past brain dumps">
+<h2 style="margin:30px 4px 12px">Past brain dumps</h2>
+<div class="stack" id="hist"></div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
+<script>
+EJ.nav('dump.html');
+const T = EJTalk, $ = id => document.getElementById(id);
+let shown = 10;
+const box = T.box({ title: 'What\'s on your mind?', go: 'Sort it',
+  hint: 'Plans ("cyber an hour after work"), errands ("need to get gas"), what you did ("did 45 minutes of cyber"), and why ("skipped guitar because I got home late").',
+  placeholder: 'Just talk. It figures out where everything goes.',
+  onSave: (text, out) => T.dumpIt(text, out, () => draw()) });
+$('dumpHost').appendChild(box);
+
+function whenText(e) {
+  const t = e.at.slice(11), h = +t.slice(0, 2), m = t.slice(3);
+  return (e.date === EJ.todayKey() ? 'Today' : EJ.long(EJ.parse(e.date))) + ' · ' + ((h % 12) || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
+}
+function drawTodos() {
+  const list = T.openTodos();
+  $('todoList').innerHTML = list.length ? list.map(t => '<button class="pill" data-todo="' + t.id + '"><span>' + EJ.esc(t.text) + '</span><span class="dot">' + EJ.CHECK + '</span></button>').join('')
+    : '<p class="dim" style="margin:0 4px">Nothing open. Errands you mention show up here and on Today.</p>';
+}
+function draw() {
+  drawTodos();
+  const out = box.querySelector('.talk-out'), cur = out.querySelector('.rev[data-e]'), curId = cur ? cur.dataset.e : '';
+  if (cur) { const e = T.entryById(curId); out.innerHTML = e ? T.dumpHtml(e) : ''; }
+  const all = T.entries().filter(e => e.src === 'dump' && e.id !== curId), list = all.slice(0, shown);
+  $('hist').innerHTML = list.length ? list.map(e => '<div class="card jentry"><span class="dim" style="font-size:13px;font-weight:600">' + EJ.esc(whenText(e)) + '</span>' +
+      '<div class="jtext">' + EJ.esc(e.text) + '</div>' + T.dumpHtml(Object.assign({}, e, { reply: '' })) + '</div>').join('') +
+    (all.length > shown ? '<button class="btn ghost" id="more" style="width:100%">Show older</button>' : '')
+    : '<p class="dim" style="margin:0 4px">Your brain dumps will be listed here, with what each one filled in.</p>';
+}
+// Undo buttons and idea questions work the same in the new card and in the history.
+T.bindDump(document.body, () => draw());
+T.bindReview(document.body, () => draw());
+$('todoList').addEventListener('click', e => { const b = e.target.closest('[data-todo]'); if (!b) return; T.setTodo(b.dataset.todo, true); draw(); });
+$('hist').addEventListener('click', e => { if (e.target.id === 'more') { shown += 10; draw(); } });
+draw();
+</script></body></html>

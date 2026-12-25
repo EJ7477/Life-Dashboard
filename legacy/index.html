@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EJ Life Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap">
+<div id="nav"></div>
+<div class="row between" style="margin-bottom:6px;flex-wrap:wrap">
+  <div><h1>EJ's Life Dashboard</h1><p class="sub" style="margin:0">Anchor: Romans 8:5. Faith first, then everything below.</p></div>
+  <div class="tag" id="dateTag"></div>
+</div>
+<div data-sec="tiles" data-secname="Stats"><div class="grid g4" style="margin:26px 0 20px" id="tiles" data-items></div></div>
+<div class="grid split" data-sec="today" data-secname="Today and this week">
+  <div class="card" style="text-align:center">
+    <h2>Today</h2>
+    <div class="ring" id="ring"></div>
+    <div class="stack" style="margin-top:20px"><a class='btn' href='/today' style='text-align:center'>Open check-in</a></div>
+  </div>
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">This week</h2><a class='muted' href='/grid' style='font-size:13px'>Full grid</a></div>
+    <div id="mini" style="margin-top:18px"></div>
+  </div>
+</div>
+<div class="card" style="margin-top:20px" data-sec="bars" data-secname="Weekly habits">
+  <h2>Weekly habits</h2>
+  <div class="stack" id="bars" style="gap:16px"></div>
+</div>
+<div class="card" style="margin-top:20px" data-sec="areas" data-secname="Goals by area" data-editor="areas">
+  <h2>Goals by area</h2>
+  <div class="grid g2" id="areas"></div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('index.html');
+const S = EJ.S, tk = EJ.todayKey(), now = EJ.now();
+document.getElementById('dateTag').textContent = EJ.long(now);
+const today = EJ.dayInfo(tk), mon = EJ.mondayOf(now), days = EJ.week(mon), st = EJ.streaks();
+const logged = Object.keys(S.checks).filter(k => EJ.dayInfo(k).logged).length;
+function daysTo(s) { const t = new Date(now.getFullYear(), now.getMonth(), now.getDate()); return Math.round((EJ.parse(s) - t) / 864e5); }
+const next = (S.goalList || []).filter(g => g.status === 'active' && g.type === 'deadline' && g.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).map(g => [g.name, daysTo(g.deadline)]).filter(x => x[1] >= 0)[0];
+const fundPct = S.money.target ? Math.min(1, S.money.saved / S.money.target) : 0;
+const tile = (l, v, n) => '<div class="card stat"><div class="lbl">' + l + '</div><div class="val">' + v + '</div><div class="note">' + n + '</div></div>';
+document.getElementById('tiles').innerHTML =
+  tile("Today's score", EJ.pct(today.score), today.logged ? today.done + ' of ' + today.needed : 'not logged yet') +
+  tile('Week average', EJ.pct(EJ.avg(days)), 'week of ' + EJ.nice(mon)) +
+  tile('Clean streak', st.cur, 'days in a row') +
+  tile('Best streak', st.best, 'longest run') +
+  tile('Days logged', logged, 'of 56 days') +
+  tile('Next milestone', next ? next[1] : '-', next ? 'days to ' + next[0] : 'all done') +
+  tile('Emergency fund', Math.round(fundPct * 100) + '%', '$' + S.money.saved.toLocaleString() + ' of $' + S.money.target.toLocaleString()) +
+  tile('Workouts', days.filter(d => d.c.workout).length + ' of ' + S.goals.workoutsPerWeek, 'this week');
+document.getElementById('ring').innerHTML = EJ.ring(today.score, 180, 16) + '<div class="c"><b style="font-size:40px">' + EJ.pct(today.score) + '</b><span>' + (today.logged ? today.done + ' of ' + today.needed + ' done' : 'not logged yet') + '</span></div>';
+document.getElementById('mini').innerHTML = '<div class="days7" style="gap:10px">' + days.map(d =>
+  '<div style="text-align:center"><div class="muted" style="font-size:12px;font-weight:600;margin-bottom:8px">' + EJ.DAYS[d.date.getDay()] + '</div><div class="ring">' + EJ.ring(d.score, 64, 8) + '<div class="c"><b style="font-size:13px">' + EJ.pct(d.score) + '</b></div></div></div>').join('') + '</div>';
+const G = S.goals;
+const BAR_T = { guitar: G.guitarDays, study: G.studyDays, agency: G.agencyDays, workout: G.workoutsPerWeek };
+const hb = EJ.HABITS.concat(EJ.EXTRA).filter(h => h.bar).sort((a, b) => a.bar - b.bar).map(h => [h.barLabel || h.name, h.id, BAR_T[h.id] != null ? BAR_T[h.id] : 7]);
+document.getElementById('bars').innerHTML = hb.map(h => {
+  const n = days.filter(d => d.c[h[1]]).length, p = Math.min(1, n / (h[2] || 1));
+  return '<div><div class="row between" style="margin-bottom:7px"><b>' + EJ.esc(h[0]) + '</b><span class="muted">' + n + ' of ' + h[2] + '</span></div><div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>';
+}).join('');
+const AREAS = (S.areas || []).map(a => [a.name, a.timing, a.status]);
+document.getElementById('areas').innerHTML = AREAS.map(a => '<div class="row between" style="background:var(--card2);border-radius:999px;padding:14px 24px"><b>' + EJ.esc(a[0]) + '</b><span class="muted" style="font-size:13px">' + EJ.esc(a[1]) + ' · ' + EJ.esc(a[2]) + '</span></div>').join('');
+</script></body></html>

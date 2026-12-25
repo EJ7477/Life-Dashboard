@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedule · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:900px">
+<div id="nav"></div>
+<h1>Weekly rhythm</h1>
+<p class="sub">Times come from the Life Planning Session. The early-day rule at the bottom decides what a long work day looks like.</p>
+<div data-sec="blocks" data-secname="Weekly rhythm" data-editor="rhythm"><div id="blocks" class="stack" style="gap:20px"></div></div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('schedule.html');
+const B = (EJ.S.rhythm || []).map(b => [b.title, (b.rows || []).map(r => [r.when, r.what])]);
+document.getElementById('blocks').innerHTML = B.map(b => '<div class="card"><h2>' + EJ.esc(b[0]) + '</h2>' + b[1].map(r => '<div style="display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--card2)"><b style="color:var(--teal)">' + EJ.esc(r[0]) + '</b><span>' + EJ.esc(r[1]) + '</span></div>').join('') + '</div>').join('');
+</script>
+<style>@media(max-width:700px){#blocks div[style*="200px"]{grid-template-columns:1fr !important;gap:4px !important}}</style>
+</body></html>

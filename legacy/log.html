@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Log · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:820px">
+<div id="nav"></div>
+<h1>Deep Log</h1>
+<p class="sub">Your journal and the written side of each day. Nothing here changes your score unless you say yes.</p>
+<div id="journalHost" data-sec="journal" data-secname="Journal"></div>
+<div data-sec="daylog" data-secname="Day log">
+<h2 style="margin:30px 0 14px">Day log</h2>
+<div class="card">
+  <div class="field"><label for="d">Date</label><input type="date" id="d"></div>
+  <div class="grid g3">
+    <div class="field"><label for="m_guitar">Guitar (min)</label><input type="number" id="m_guitar" min="0" max="1440"></div>
+    <div class="field"><label for="m_study">Cyber study (min)</label><input type="number" id="m_study" min="0" max="1440"></div>
+    <div class="field"><label for="m_agency">Agency (min)</label><input type="number" id="m_agency" min="0" max="1440"></div>
+    <div class="field"><label for="m_ai">AI builds (min)</label><input type="number" id="m_ai" min="0" max="1440"></div>
+    <div class="field"><label for="m_pw">Pressure washing (min)</label><input type="number" id="m_pw" min="0" max="1440"></div>
+    <div class="field"><label for="m_bible">Extra Bible study (min)</label><input type="number" id="m_bible" min="0" max="1440"></div>
+  </div>
+  <p class="dim" style="font-size:12px;margin:-4px 0 14px">Minutes fill in by themselves when you check things off on Today.</p>
+  <div class="field"><label for="win">Win (one sentence)</label><textarea id="win"></textarea></div>
+  <div class="field"><label for="bible">Bible takeaway</label><textarea id="bible"></textarea></div>
+  <div class="field"><label for="blocker">What got in the way</label><textarea id="blocker"></textarea></div>
+  <div class="field"><label for="tomorrow">Tomorrow's priority</label><textarea id="tomorrow"></textarea></div>
+  <div class="row"><button class="btn" id="saveBtn">Save entry</button><span class="muted" id="msg"></span></div>
+</div>
+</div>
+<div data-sec="reasons" data-secname="Reasons">
+<h2 style="margin:34px 0 6px">Reasons</h2>
+<p class="dim" style="margin:0 0 14px;font-size:13px">Why you did or didn't do something. They come from your Brain dumps.</p>
+<div class="stack" id="rlist"></div>
+</div>
+<div data-sec="entries" data-secname="Journal entries">
+<h2 style="margin:34px 0 14px">Journal entries</h2>
+<div class="stack" id="jlist"></div>
+</div>
+<div data-sec="recent" data-secname="Recent day logs">
+<h2 style="margin:34px 0 14px">Recent day logs</h2>
+<div class="stack" id="recent"></div>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
+<script>
+EJ.nav('log.html');
+const F = ['m_guitar', 'm_study', 'm_agency', 'm_ai', 'm_pw', 'm_bible', 'win', 'bible', 'blocker', 'tomorrow'];
+const $ = id => document.getElementById(id);
+function fill() {
+  const e = EJ.S.logs[$('d').value] || {};
+  F.forEach(f => $(f).value = e[f] == null ? '' : e[f]);
+}
+function recent() {
+  const ks = Object.keys(EJ.S.logs).sort().reverse().slice(0, 10);
+  $('recent').innerHTML = ks.length ? ks.map(k => {
+    const e = EJ.S.logs[k];
+    return '<div class="card" style="padding:20px 24px"><b>' + EJ.long(EJ.parse(k)) + '</b><div class="dim" style="font-size:13px;margin:4px 0 8px">Guitar ' + (e.m_guitar || 0) + ' · Study ' + (e.m_study || 0) + ' · Agency ' + (e.m_agency || 0) + ' · AI ' + (e.m_ai || 0) + ' · PW ' + (e.m_pw || 0) + ' min</div>' +
+      (e.win ? '<div><span class="dim">Win:</span> ' + esc(e.win) + '</div>' : '') +
+      (e.bible ? '<div><span class="dim">Bible:</span> ' + esc(e.bible) + '</div>' : '') +
+      (e.blocker ? '<div><span class="dim">In the way:</span> ' + esc(e.blocker) + '</div>' : '') +
+      (e.tomorrow ? '<div><span class="dim">Tomorrow:</span> ' + esc(e.tomorrow) + '</div>' : '') + '</div>';
+  }).join('') : '<p class="dim">No entries yet.</p>';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('d').value = EJ.todayKey();
+$('d').onchange = fill;
+$('saveBtn').onclick = () => {
+  const e = Object.assign({}, EJ.S.logs[$('d').value] || {}); // keeps fields this form doesn't show
+  F.forEach(f => { const v = $(f).value.trim(); delete e[f]; if (v !== '') e[f] = f.startsWith('m_') ? Math.max(0, Math.min(1440, +v)) : v; });
+  if (Object.keys(e).length) EJ.S.logs[$('d').value] = e; else delete EJ.S.logs[$('d').value];
+  EJ.save(); $('msg').textContent = 'Saved.'; setTimeout(() => $('msg').textContent = '', 2000); recent();
+};
+fill(); recent();
+
+/* ---------- Journal ---------- */
+const T = EJTalk;
+let shown = 15;
+const tb = T.box({ title: 'Journal', go: 'Save entry', hint: 'Talk about anything: your day, thoughts, ideas. It\'s saved right away, then read for things to fill in or add.',
+  placeholder: 'What\'s on your mind?', onSave: (text, out) => T.saveAndRead(text, out, { kind: 'journal', src: 'journal', date: EJ.todayKey, after: () => drawJournal() }) });
+$('journalHost').appendChild(tb);
+function whenText(e) {
+  const t = e.at.slice(11), h = +t.slice(0, 2), m = t.slice(3);
+  return (e.date === EJ.todayKey() ? 'Today' : EJ.long(EJ.parse(e.date))) + ' · ' + ((h % 12) || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM') + (e.src === 'today' ? ' · from Today' : e.src === 'dump' ? ' · Brain dump' : '');
+}
+function drawJournal() {
+  const all = T.entries(), list = all.slice(0, shown);
+  const out = tb.querySelector('.talk-out'), last = out.querySelector('.rev[data-e]'), lastId = last ? last.dataset.e : '';
+  if (last) { const e = T.entryById(lastId); out.innerHTML = e ? T.reviewHtml(e) : ''; }
+  $('jlist').innerHTML = list.length ? list.map(e => '<div class="card jentry" data-j="' + e.id + '"><div class="row between" style="gap:8px;align-items:flex-start"><span class="dim" style="font-size:13px;font-weight:600">' + EJ.esc(whenText(e)) + '</span>' +
+      '<span class="chips"><button class="chip small" data-j-act="edit">Edit</button><button class="chip small" data-j-act="del">Delete</button></span></div>' +
+      '<div class="jtext">' + EJ.esc(e.text) + '</div>' + (e.id === lastId ? '' : T.reviewHtml(Object.assign({}, e, { reply: '', why: '' }))) + '</div>').join('') +
+    (all.length > shown ? '<button class="btn ghost" id="jmore" style="width:100%">Show older entries</button>' : '')
+    : '<p class="dim">No journal entries yet. Talk or type in the box above.</p>';
+}
+T.bindReview(document.body, (what) => { fill(); recent(); drawJournal(); });
+$('jlist').addEventListener('click', async ev => {
+  if (ev.target.id === 'jmore') { shown += 15; return drawJournal(); }
+  const b = ev.target.closest('[data-j-act]'); if (!b) return;
+  const e = T.entryById(b.closest('[data-j]').dataset.j); if (!e) return;
+  if (b.dataset.jAct === 'del') {
+    if (!(await EJ.ask('Delete this entry?', 'It will be gone from this phone, and from your Sheet at the next backup. This can\'t be undone.', 'Delete', 'Keep'))) return;
+    T.removeEntry(e.id); return drawJournal();
+  }
+  const v = await EJ.dialog({ title: 'Edit entry', html: '<textarea id="jed" rows="8" maxlength="20000" aria-label="Entry">' + EJ.esc(e.text) + '</textarea>',
+    buttons: [{ label: 'Cancel', value: null, ghost: true }, { label: 'Save', value: bx => bx.querySelector('#jed').value.trim() || undefined }] });
+  if (v) { T.editEntry(e.id, v); drawJournal(); }
+});
+let rShown = 20;
+function drawReasons() {
+  const all = EJ.S.reasons.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))), list = all.slice(0, rShown);
+  $('rlist').innerHTML = list.length ? list.map(r => '<div class="card reason"><div class="row between" style="gap:8px;align-items:flex-start"><span class="dim" style="font-size:13px;font-weight:600">' +
+      EJ.esc((r.date === EJ.todayKey() ? 'Today' : EJ.long(EJ.parse(r.date))) + (r.about ? ' · ' + r.about : '')) + ' · <span class="' + (r.did ? 'r-did' : 'r-didnt') + '">' + (r.did ? 'Did it' : 'Didn\'t') + '</span></span>' +
+      '<button class="chip small" data-rdel="' + r.id + '">Delete</button></div><div style="margin-top:6px">' + EJ.esc(r.text) + '</div></div>').join('') +
+    (all.length > rShown ? '<button class="btn ghost" id="rmore" style="width:100%">Show older reasons</button>' : '')
+    : '<p class="dim">No reasons yet. Say them in a Brain dump, like "skipped guitar because I got home late".</p>';
+}
+$('rlist').addEventListener('click', async ev => {
+  if (ev.target.id === 'rmore') { rShown += 20; return drawReasons(); }
+  const b = ev.target.closest('[data-rdel]'); if (!b) return;
+  if (!(await EJ.ask('Delete this reason?', 'It will be gone from this phone, and from your Sheet at the next backup.', 'Delete', 'Keep'))) return;
+  T.removeReason(b.dataset.rdel); drawReasons();
+});
+drawReasons();
+drawJournal();
+T.retryReads().then(ids => { if (ids.length) drawJournal(); });
+</script></body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script>window.EJ_THEME_DEFAULT = 'aurora';</script><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body class="pl-body"><div class="wrap pl" data-show="today">
+<div id="nav"></div>
+<header class="pl-top">
+  <div class="pl-brand"><span class="pl-logo" aria-hidden="true">✦</span><span id="plBrand">EJ'S PLANNER</span></div>
+  <nav class="pl-tabs" role="tablist" aria-label="Planner views">
+    <button data-go="today" role="tab"><span aria-hidden="true">☼</span> Today</button>
+    <button data-go="week" role="tab"><span aria-hidden="true">▦</span> Week</button>
+    <button data-go="year" role="tab"><span aria-hidden="true">◉</span> <span id="plYearTab">2027</span></button>
+    <button data-go="maps" role="tab"><span aria-hidden="true">⌖</span> Maps</button>
+    <button data-go="notes" role="tab"><span aria-hidden="true">▤</span> Notes</button>
+    <button data-go="me" role="tab"><span aria-hidden="true">☺</span> Me</button>
+  </nav>
+  <button class="pl-menu" id="plMenu" aria-label="All pages" aria-expanded="false">☰</button>
+</header>
+
+<!-- TODAY -->
+<section class="pc a-hero" data-tab="today" data-sec="hero" data-secname="Today at a glance"><div id="cHero"></div></section>
+<section class="pc a-head" data-tab="today" data-sec="head" data-secname="Clear your head">
+  <div class="pc-h"><span class="pc-ic" aria-hidden="true">✦</span><span class="pc-l">Clear your head</span><span class="pc-m">one thought per line</span></div>
+  <div id="cHead"></div>
+</section>
+<section class="pc a-next" data-tab="today" data-sec="next" data-secname="Up next"><div id="cNext"></div></section>
+<section class="pc a-plan" data-tab="today" data-sec="plan" data-secname="Today's plan"><div id="cPlan"></div></section>
+<section class="pc a-water" data-tab="today" data-sec="water" data-secname="Water"><div id="cWater"></div></section>
+<section class="pc a-sleep" data-tab="today" data-sec="sleep" data-secname="Sleep"><div id="cSleep"></div></section>
+<section class="pc a-move" data-tab="today" data-sec="move" data-secname="Move"><div id="cMove"></div></section>
+<section class="pc a-habits" data-tab="today" data-sec="habits" data-secname="Habits"><div id="cHabits"></div></section>
+<section class="pc a-read" data-tab="today" data-sec="read" data-secname="Reading"><div id="cRead"></div></section>
+<section class="pc a-check" data-tab="today" data-sec="check" data-secname="Check-in"><div id="cCheck"></div></section>
+<section class="pc a-list" data-tab="today" data-sec="list" data-secname="The list"><div id="cList"></div></section>
+<section class="pc a-streaks" data-tab="today" data-sec="streaks" data-secname="Streaks"><div id="cStreaks"></div></section>
+<section class="pc a-line" data-tab="today" data-sec="line" data-secname="One line a day">
+  <div class="pc-h"><span class="pc-ic" aria-hidden="true">✎</span><span class="pc-l">One line a day</span></div>
+  <div class="pl-oneline"><input type="text" id="lineIn" maxlength="300" placeholder="What is worth remembering about today?" aria-label="One line about today"><button class="btn" id="lineSave">Save</button></div>
+  <div id="lineOut"></div>
+  <div id="cLines"></div>
+</section>
+
+<section class="pc a-ideas" data-tab="today" data-sec="ideas" data-secname="Ideas for later"><div id="cIdeas"></div></section>
+
+<!-- WEEK -->
+<section class="pc a-full" data-tab="week" data-sec="weekcal" data-secname="This week"><div id="cWeek"></div></section>
+<section class="pc a-full" data-tab="week" data-sec="weeknum" data-secname="The week in numbers"><div id="cWeekNum"></div></section>
+
+<!-- 2027 -->
+<section class="pc a-half" data-tab="year" data-sec="wheel" data-secname="Life wheel"><div id="cWheel"></div></section>
+<section class="pc a-half" data-tab="year" data-sec="goals" data-secname="Goals"><div id="cGoals"></div></section>
+<section class="pc a-full" data-tab="year" data-sec="squares" data-secname="Your year in squares"><div id="cYear"></div></section>
+
+<!-- MAPS -->
+<section class="pc a-full" data-tab="maps" data-sec="roadmap" data-secname="Road map"><div id="cMaps"></div></section>
+
+<!-- NOTES -->
+<section class="pc a-full" data-tab="notes" data-sec="notes" data-secname="Notes"><div id="cNotesBox"></div><div id="cNotes"></div></section>
+
+<!-- ME -->
+<section class="pc a-half" data-tab="me" data-sec="me" data-secname="Me"><div id="cMe"></div></section>
+<section class="pc a-half" data-tab="me" data-sec="colors" data-secname="Color scheme"><div id="cColors"></div></section>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
+<script src="planner.js"></script>
+</body></html>

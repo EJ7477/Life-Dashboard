@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Links · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:900px">
+<div id="nav"></div>
+<h1>Links</h1>
+<p class="sub">The check-ins, logs and plans built so far. Paste each link once and it stays.</p>
+<div data-sec="links" data-secname="Links" data-editor="links"><div class="stack" id="list"></div></div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script>
+EJ.nav('links.html');
+const L = EJ.S.links, esc = s => String(s || '').replace(/"/g, '&quot;');
+function draw() {
+  document.getElementById('list').innerHTML = L.map((l, i) =>
+    '<div class="card" style="padding:20px 26px"><div class="row between" style="flex-wrap:wrap;gap:14px"><div style="flex:1;min-width:200px"><b>' + EJ.esc(l[0]) + '</b><div class="muted" style="font-size:13px">' + EJ.esc(l[1]) + '</div></div>' +
+    '<div class="row" style="flex:1;min-width:240px"><input type="url" placeholder="Paste link" value="' + esc(l[2]) + '" data-i="' + i + '">' + (l[2] ? '<a class="btn" href="' + esc(l[2]) + '" target="_blank" rel="noopener">Open</a>' : '') + '</div></div></div>').join('');
+  document.querySelectorAll('input[data-i]').forEach(inp => inp.onchange = () => { L[+inp.dataset.i][2] = inp.value.trim(); EJ.save(); draw(); });
+}
+draw();
+</script></body></html>

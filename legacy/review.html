@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Review · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap">
+<div id="nav"></div>
+<h1>Weekly Review</h1>
+<p class="sub">Totals fill in from your check-ins, plans and Deep Log. Type the win and one adjustment on Sunday, then mark it reviewed. Newest week first.</p>
+<div data-sec="weeks" data-secname="Weeks"><div class="stack" id="weeks" style="gap:18px"></div></div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script>
+EJ.nav('review.html');
+const esc = EJ.esc, P = EJPlan, GL = EJ.Goals;
+const start = EJ.mondayOf(EJ.parse(EJ.S.settings.startDate)), G = EJ.S.goals, tk = EJ.todayKey();
+// Weeks from the log start through this week (at least 8, so the old layout still shows).
+const weeksSoFar = Math.max(8, Math.floor(GL.daysBetween(EJ.key(start), EJ.key(EJ.mondayOf(EJ.now()))) / 7) + 1);
+
+function planBlock(days) {
+  const t = days.map(d => P.dayTotals(d.key)).filter(Boolean);
+  if (!t.length) return '<div class="dim" style="font-size:13px;margin-bottom:14px">No plans this week.</div>';
+  const sum = f => t.reduce((s, x) => s + x[f], 0);
+  const planned = sum('planned'), did = sum('did'), p = planned ? Math.min(1, did / planned) : 0;
+  return '<div style="margin-bottom:16px"><div class="row between" style="margin-bottom:7px;flex-wrap:wrap;gap:6px"><b>Planned vs. did</b>' +
+    '<span class="muted" style="font-size:13px">' + P.dur(did) + ' of ' + P.dur(planned) + ' · ' + sum('done') + ' of ' + sum('items') + ' items done' +
+    (sum('dropped') ? ' · ' + sum('dropped') + ' dropped after work' : '') + '</span></div>' +
+    '<div class="bar"><i style="width:' + Math.round(p * 100) + '%"></i></div></div>';
+}
+function goalBlock(mon) {
+  const gs = EJ.S.goalList.filter(g => g.status !== 'done'); if (!gs.length) return '';
+  return '<div class="grid g2" style="gap:8px 20px;margin-bottom:16px">' + gs.map(g => {
+    const w = GL.weekSummary(g, EJ.key(mon));
+    let txt = '', p = 0;
+    if (g.type === 'days') { txt = w.days + ' of ' + w.daysTarget + ' days'; p = w.daysTarget ? w.days / w.daysTarget : 0; }
+    else if (w.target) { txt = P.dur(w.min) + ' of ' + P.dur(w.target); p = w.min / w.target; }
+    else txt = P.dur(w.min);
+    if (w.counter && w.counter.n) txt += ' · ' + w.counter.n + ' ' + esc(w.counter.label.replace(' this week', ''));
+    return '<div><div class="row between" style="font-size:13px;margin-bottom:5px"><span>' + esc(g.name) + (g.status === 'paused' ? ' <span class="dim">(paused)</span>' : '') + '</span><span class="muted">' + txt + '</span></div>' +
+      '<div class="bar" style="height:6px"><i style="width:' + Math.round(Math.min(1, p) * 100) + '%"></i></div></div>';
+  }).join('') + '</div>';
+}
+
+function draw() {
+  let h = '';
+  for (let w = weeksSoFar - 1; w >= 0; w--) {
+    const mon = EJ.addDays(start, w * 7), days = EJ.week(mon), r = EJ.S.reviews['w' + (w + 1)] || {};
+    const n = k => days.filter(d => d.c[k]).length;
+    const mins = f => days.reduce((s, d) => s + ((EJ.S.logs[d.key] || {})[f] || 0), 0);
+    const cur = days.some(d => d.key === tk), future = days[0].key > tk;
+    if (future) continue;
+    const cell = (l, v, t) => '<div style="text-align:center"><div class="dim" style="font-size:11px;font-weight:600;text-transform:uppercase">' + l + '</div><b style="font-size:20px">' + v + '</b>' + (t ? '<div class="dim" style="font-size:11px">of ' + t + '</div>' : '') + '</div>';
+    h += '<div class="card" style="' + (cur ? 'outline:2px solid var(--teal)' : '') + '">' +
+      '<div class="row between" style="margin-bottom:16px;flex-wrap:wrap"><h2 style="margin:0">Week ' + (w + 1) + ' <span class="muted" style="font-weight:500;font-size:14px">' + EJ.nice(mon) + ' to ' + EJ.nice(EJ.addDays(mon, 6)) + '</span></h2>' +
+      '<label class="row" style="margin:0;text-transform:none;font-size:14px;color:var(--text)"><input type="checkbox" data-w="' + (w + 1) + '" data-f="reviewed" ' + (r.reviewed ? 'checked' : '') + ' style="width:22px;height:22px;accent-color:#37D3BD">Reviewed</label></div>' +
+      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin-bottom:18px">' +
+      cell('Logged', days.filter(d => d.logged).length, 7) + cell('Avg', EJ.pct(EJ.avg(days))) + cell('Guitar', n('guitar'), G.guitarDays) + cell('Study', n('study'), G.studyDays) +
+      cell('Agency', n('agency'), G.agencyDays) + cell('Workouts', n('workout'), G.workoutsPerWeek) + cell('Bible', n('bible'), 7) + cell('Clean', n('clean'), 7) + '</div>' +
+      planBlock(days) + goalBlock(mon) +
+      '<div class="dim" style="font-size:13px;margin-bottom:14px">Minutes logged: guitar ' + mins('m_guitar') + ' · study ' + mins('m_study') + ' · AI ' + mins('m_ai') + ' · pressure washing ' + mins('m_pw') + ' · Bible extra ' + mins('m_bible') + ' · agency ' + mins('m_agency') + '</div>' +
+      '<div class="grid g2"><div><label>Win this week</label><textarea data-w="' + (w + 1) + '" data-f="win">' + esc(r.win) + '</textarea></div>' +
+      '<div><label>One adjustment</label><textarea data-w="' + (w + 1) + '" data-f="adjust">' + esc(r.adjust) + '</textarea></div></div></div>';
+  }
+  document.getElementById('weeks').innerHTML = h;
+  document.querySelectorAll('[data-w]').forEach(el => el.onchange = () => {
+    const k = 'w' + el.dataset.w, r = EJ.S.reviews[k] || (EJ.S.reviews[k] = {});
+    r[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value; EJ.save();
+  });
+}
+draw();
+</script></body></html>

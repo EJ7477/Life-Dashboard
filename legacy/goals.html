@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goals · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:900px">
+<div id="nav"></div>
+<h1>Goals and settings</h1>
+<p class="sub">Your goals drive the Plan page and the day suggestions. Time fills in from what you log.</p>
+
+<div data-sec="goals" data-secname="Your goals">
+<div class="row between" style="margin:0 4px 14px"><h2 style="margin:0">Your goals</h2><button class="chip small" id="addGoal">+ Add goal</button></div>
+<div class="grid g2" id="goals"></div>
+<div id="restGoals" style="margin-top:14px"></div>
+</div>
+
+<div class="card" style="margin-top:20px" data-sec="dates" data-secname="Key dates">
+  <h2>Key dates</h2>
+  <table id="dates"></table>
+</div>
+
+<div class="card" style="margin-top:20px" data-sec="plan" data-secname="Plan settings and anchors" data-editor="anchors" data-editname="Edit anchors">
+  <h2>Plan settings</h2>
+  <p class="muted" style="margin-top:0">How the Plan page turns "Morning" or "After work" into real times.</p>
+  <div class="grid g3" id="planSet"></div>
+  <h2 style="margin-top:12px;font-size:16px">Anchors (always busy)</h2>
+  <div id="anchors"></div>
+</div>
+
+<div class="card" style="margin-top:20px" data-sec="targets" data-secname="Check-in targets">
+  <h2>Check-in targets</h2>
+  <p class="muted" style="margin-top:0">Used by the Dashboard bars and the Weekly Review counts.</p>
+  <div class="grid g3" id="set"></div>
+</div>
+
+<div class="card" style="margin-top:20px" data-sec="areas" data-secname="Goals by area" data-editor="areas">
+  <h2>Goals by area</h2>
+  <table id="areas"></table>
+</div>
+
+<div class="card" style="margin-top:20px" data-sec="backup" data-secname="Google Sheet backup" data-locked>
+  <h2>Google Sheet backup</h2>
+  <p class="muted" style="margin-top:0">Paste the web app URL from your backup script (steps are in SETUP-CALENDAR.md). Your data saves on this device first, then copies to your Sheet a moment after each change.</p>
+  <div class="field"><label for="url">Backup URL</label><input type="url" id="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+  <div class="field"><label for="tok">Secret word (same one you put in the script)</label><input type="text" id="tok" autocomplete="off"></div>
+  <div class="row" style="flex-wrap:wrap">
+    <button class="btn" id="bk">Back up now</button>
+    <button class="btn ghost" id="rs">Restore from Sheet</button>
+    <button class="btn ghost" id="ex">Download a copy</button>
+    <button class="btn ghost" id="im">Load a copy</button>
+    <input type="file" id="imFile" accept=".json,application/json" style="display:none">
+  </div>
+  <p class="muted" id="msg" style="margin-bottom:0"></p>
+</div>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script>
+EJ.nav('goals.html');
+const S = EJ.S, G = S.goals, GL = EJ.Goals, $ = id => document.getElementById(id), esc = EJ.esc;
+const tk = EJ.todayKey();
+const TYPES = [['deadline', 'Finish by a date'], ['weekly', 'Weekly time'], ['days', 'Set days']];
+const STATUS_COLOR = { on: 'var(--teal)', little: 'var(--lav)', behind: 'var(--bad)' };
+
+/* ---------- goal cards ---------- */
+function goalCard(g) {
+  const p = GL.pace(g, tk), wk = GL.weekSummary(g, tk);
+  const subs = g.subjects.map(id => (S.subjects.find(s => s.id === id) || {}).name).filter(Boolean).join(', ');
+  let h = '<div class="card goal" data-g="' + g.id + '" style="padding:22px 24px">' +
+    '<div class="row between" style="align-items:flex-start;gap:10px"><div><b style="font-size:17px">' + esc(g.name) + '</b>' +
+    '<div class="dim" style="font-size:12px;margin-top:2px">' + esc(subs || 'No subject linked') + (g.next ? ' · ' + esc(g.next) : '') + '</div></div>' +
+    (p.statusText ? '<span class="tag" style="background:var(--card2);color:' + (STATUS_COLOR[p.status] || 'var(--muted)') + ';white-space:nowrap">' + p.statusText + '</span>' : '') + '</div>';
+  if (p.line) h += (p.status === 'none' ? '<div style="height:12px"></div>' : '<div class="bar" style="margin:16px 0 8px"><i style="width:' + Math.round(p.pct * 100) + '%"></i></div>') + '<div class="muted" style="font-size:13px">' + esc(p.line) + '</div>';
+  if (g.type === 'deadline' && wk.min) h += '<div class="dim" style="font-size:12px">This week ' + GL.dur(wk.min) + '</div>';
+  if (p.catchUp) h += '<div style="font-size:13px;margin-top:6px;color:' + (STATUS_COLOR[p.status] || 'var(--muted)') + '">' + esc(p.catchUp) + '</div>';
+  if (g.why) h += '<p class="muted" style="font-style:italic;font-size:13px;margin:10px 0 0">"' + esc(g.why) + '"</p>';
+  // Tap-to-update progress: courses done, or projects finished this week.
+  if (g.type === 'deadline' && g.progress) h += stepper('prog', 'Done: <b>' + g.progress.done + ' of ' + g.progress.total + '</b> ' + esc(g.progress.unit));
+  if (wk.counter) h += stepper('count', '<b>' + wk.counter.n + ' of ' + wk.counter.target + '</b> ' + esc(wk.counter.label));
+  h += '<div class="chips" style="margin-top:14px"><button class="chip small" data-a="edit">Edit</button><button class="chip small" data-a="pause">Pause</button><button class="chip small" data-a="finish">Finish</button>' + (EJ.editing ? '<button class="chip small" data-a="delete">Delete</button>' : '') + '</div></div>';
+  return h;
+}
+const stepper = (k, label) => '<div class="row" style="margin-top:14px;gap:10px"><button class="iconbtn" data-a="' + k + '" data-d="-1" aria-label="One less">−</button>' +
+  '<span style="font-size:14px;flex:1">' + label + '</span><button class="iconbtn" data-a="' + k + '" data-d="1" aria-label="One more">+</button></div>';
+
+function drawGoals() {
+  const act = S.goalList.filter(g => g.status === 'active').sort((a, b) => a.priority - b.priority);
+  $('goals').innerHTML = act.length ? act.map(goalCard).join('') : '<p class="dim">No active goals.</p>';
+  const rest = S.goalList.filter(g => g.status !== 'active');
+  $('restGoals').innerHTML = rest.length ? '<div class="card" style="padding:18px 24px"><b>Paused and finished</b>' + rest.map(g =>
+    '<div class="row between" style="padding:10px 0;border-top:1px solid var(--card2);margin-top:10px" data-g="' + g.id + '"><span>' + esc(g.name) + ' <span class="dim" style="font-size:12px">' + (g.status === 'paused' ? 'Paused · hidden from suggestions' : 'Finished') + '</span></span>' +
+    '<span class="chips"><button class="chip small" data-a="edit">Edit</button><button class="chip small on" data-a="resume">Resume</button>' + (EJ.editing ? '<button class="chip small" data-a="delete">Delete</button>' : '') + '</span></div>').join('') + '</div>' : '';
+  drawDates();
+}
+
+document.body.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'), host = b && b.closest('[data-g]'); if (!b || !host) return;
+  const g = S.goalList.find(x => x.id === host.dataset.g); if (!g) return;
+  const a = b.dataset.a;
+  if (a === 'prog') { g.progress.done = Math.max(0, Math.min(g.progress.total, g.progress.done + +b.dataset.d)); EJ.save(); }
+  if (a === 'count') { const mon = EJ.key(EJ.mondayOf(EJ.now())); g.counter.weeks = g.counter.weeks || {}; g.counter.weeks[mon] = Math.max(0, (+g.counter.weeks[mon] || 0) + +b.dataset.d); EJ.save(); }
+  if (a === 'pause') GL.setStatus(g, 'paused');
+  if (a === 'resume') GL.setStatus(g, 'active');
+  if (a === 'finish') { if (!(await EJ.ask('Finish "' + g.name + '"?', 'It moves to Paused and finished. You can bring it back any time.', 'Finish', 'Cancel'))) return; GL.setStatus(g, 'done'); }
+  if (a === 'delete') { if (!(await EJ.ask('Delete "' + g.name + '"?', 'It is removed for good, along with its progress. Past days and your check-ins stay as they are.', 'Delete', 'Keep'))) return; S.goalList.splice(S.goalList.indexOf(g), 1); EJ.save(); }
+  if (a === 'edit') { await editGoal(g); }
+  drawGoals();
+});
+
+/* ---------- add / edit a goal ---------- */
+function editGoal(g) {
+  const isNew = !g;
+  const w = g ? JSON.parse(JSON.stringify(g)) : { id: 'g' + Date.now().toString(36), name: '', subjects: [], type: 'weekly', weeklyMinutes: 120, dailyTarget: 30, floor: 0, days: [], deadline: '', progress: { done: 0, total: 1, unit: 'steps' }, hoursPerUnit: 5, why: '', status: 'active', priority: 5 };
+  w.progress = w.progress || { done: 0, total: 1, unit: 'steps' }; w.days = w.days || [];
+  const num = (id, lbl, v, hint) => '<div class="field"><label for="' + id + '">' + lbl + '</label><input type="number" min="0" id="' + id + '" value="' + (v == null ? '' : v) + '">' + (hint ? '<div class="dim" style="font-size:12px;margin-top:4px">' + hint + '</div>' : '') + '</div>';
+  const html = () =>
+    '<div class="field"><label for="gn">Name</label><input type="text" id="gn" maxlength="60" value="' + esc(w.name) + '"></div>' +
+    '<label>Subjects it counts</label><div class="chips" style="margin-bottom:16px">' + S.subjects.map(s => '<button class="chip small' + (w.subjects.indexOf(s.id) > -1 ? ' on' : '') + '" data-sub="' + s.id + '">' + esc(s.name) + '</button>').join('') + '</div>' +
+    '<label>Type</label><div class="chips" style="margin-bottom:16px">' + TYPES.map(t => '<button class="chip small' + (w.type === t[0] ? ' on' : '') + '" data-type="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    (w.type === 'deadline' ? '<div class="field"><label for="gd">Deadline</label><input type="date" id="gd" value="' + esc(w.deadline) + '"></div>' +
+      '<div class="grid g3" style="gap:10px">' + num('gpd', 'Done', w.progress.done) + num('gpt', 'Out of', w.progress.total) +
+      '<div class="field"><label for="gpu">Called</label><input type="text" id="gpu" maxlength="20" value="' + esc(w.progress.unit) + '"></div></div>' +
+      num('ghu', 'Hours per ' + esc(w.progress.unit.replace(/s$/, '')), w.hoursPerUnit, 'Used to work out minutes per day.') : '') +
+    (w.type === 'weekly' ? num('gw', 'Minutes per week', w.weeklyMinutes) : '') +
+    (w.type === 'days' ? '<label>Days</label><div class="chips" style="margin-bottom:16px">' + EJ.DAYS.map((d, i) => '<button class="chip small' + (w.days.indexOf(i) > -1 ? ' on' : '') + '" data-day="' + i + '">' + d + '</button>').join('') + '</div>' : '') +
+    '<div class="grid g2" style="gap:10px">' + num('gt', 'Normal day (min)', w.dailyTarget) + num('gf', 'Busy-day floor (min)', w.floor) + '</div>' +
+    '<div class="field"><label for="gwy">Why (your words)</label><textarea id="gwy" maxlength="200">' + esc(w.why) + '</textarea></div>';
+  const read = box => {
+    const v = id => box.querySelector('#' + id);
+    w.name = v('gn').value.trim();
+    if (v('gd')) w.deadline = v('gd').value;
+    if (v('gpd')) { w.progress.done = Math.max(0, +v('gpd').value || 0); w.progress.total = Math.max(1, +v('gpt').value || 1); w.progress.unit = v('gpu').value.trim() || 'steps'; w.hoursPerUnit = Math.max(0, +v('ghu').value || 0); }
+    if (v('gw')) w.weeklyMinutes = Math.max(0, +v('gw').value || 0);
+    w.dailyTarget = Math.max(0, +v('gt').value || 0); w.floor = Math.max(0, +v('gf').value || 0); w.why = v('gwy').value.trim();
+  };
+  return EJ.dialog({
+    title: isNew ? 'New goal' : 'Edit goal', html: '<div id="gform">' + html() + '</div>', focus: isNew,
+    onOpen: box => {
+      box.addEventListener('click', e => {
+        const c = e.target.closest('button'); if (!c || !box.querySelector('#gform').contains(c)) return;
+        read(box);
+        if (c.dataset.sub) { const i = w.subjects.indexOf(c.dataset.sub); i > -1 ? w.subjects.splice(i, 1) : w.subjects.push(c.dataset.sub); }
+        if (c.dataset.type) w.type = c.dataset.type;
+        if (c.dataset.day) { const d = +c.dataset.day, i = w.days.indexOf(d); i > -1 ? w.days.splice(i, 1) : w.days.push(d); }
+        box.querySelector('#gform').innerHTML = html();
+      });
+    },
+    buttons: [{ label: 'Cancel', value: null, ghost: true }, { label: 'Save', value: box => { read(box); return w.name ? w : undefined; } }]
+  }).then(res => {
+    if (!res) return;
+    if (isNew) S.goalList.push(res); else Object.assign(g, res);
+    EJ.save();
+  });
+}
+$('addGoal').onclick = async () => { await editGoal(null); drawGoals(); };
+
+/* ---------- key dates (from goals with a deadline) ---------- */
+function drawDates() {
+  const ds = S.goalList.filter(g => g.type === 'deadline' && g.deadline && g.status !== 'done').sort((a, b) => a.deadline.localeCompare(b.deadline));
+  $('dates').innerHTML = '<tr><th>Milestone</th><th>Date</th><th>Days left</th></tr>' + (ds.length ? ds.map(g =>
+    '<tr><td>' + esc(g.name) + '</td><td>' + EJ.nice(EJ.parse(g.deadline)) + ', ' + g.deadline.slice(0, 4) + '</td><td><b>' + GL.daysBetween(tk, g.deadline) + '</b></td></tr>').join('') :
+    '<tr><td class="dim" colspan="3">No deadlines. Add one to a goal.</td></tr>');
+}
+
+/* ---------- plan settings ---------- */
+const PS = S.planSettings;
+const PSET = [['Morning plan until', 'cutoff', 'time', 'After this it is the After-work update.'], ['Day starts', 'dayStart', 'time', 'Nothing is placed earlier.'], ['Lights out', 'lightsOut', 'time', 'Nothing is placed later.'],
+  ['Drive before first job (min)', 'driveBefore', 'num', ''], ['Drive after last job (min)', 'driveAfter', 'num', ''], ['"After work" starts (min after work)', 'afterGap', 'num', ''],
+  ['Morning ends (no-work days)', 'morningEnd', 'time', ''], ['After work ends', 'afterEnd', 'time', ''], ['Evening', 'eveningStart', 'time', 'Overlaps family time.'], ['Evening ends', 'eveningEnd', 'time', '']];
+$('planSet').innerHTML = PSET.map(s => '<div class="field"><label>' + s[0] + '</label><input type="' + (s[2] === 'num' ? 'number' : 'time') + '" min="0" data-ps="' + s[1] + '" value="' + esc(PS[s[1]]) + '">' + (s[3] ? '<div class="dim" style="font-size:12px;margin-top:4px">' + s[3] + '</div>' : '') + '</div>').join('');
+document.querySelectorAll('[data-ps]').forEach(i => i.onchange = () => { if (i.value === '') return; PS[i.dataset.ps] = i.type === 'number' ? Math.max(0, +i.value || 0) : i.value; EJ.save(); });
+function drawAnchors() {
+  const t = (a, i, f) => '<label>' + (f === 'start' ? 'Start' : 'End') + '<input type="time" data-an="' + i + '" data-f="' + f + '" value="' + a[f] + '" aria-label="' + esc(a.name) + ' ' + f + '"></label>';
+  $('anchors').innerHTML = PS.anchors.map((a, i) =>
+    '<div class="anchor-row"><div><b>' + esc(a.name) + '</b><div class="muted" style="font-size:13px">' + (a.days.length === 7 ? 'Every day' : a.days.map(d => EJ.DAYS[d]).join(', ')) + '</div></div>' +
+    '<div class="anchor-times">' + t(a, i, 'start') + t(a, i, 'end') + '</div></div>').join('');
+  document.querySelectorAll('[data-an]').forEach(i => i.onchange = () => { if (!i.value) return; PS.anchors[+i.dataset.an][i.dataset.f] = i.value; EJ.save(); });
+}
+drawAnchors();
+
+/* ---------- check-in targets (unchanged from before) ---------- */
+const SET = [
+  ['Guitar floor (min per day)', 'guitarFloor', 'Floor 10, target 30.'], ['Cyber study floor (min per day)', 'studyFloor', 'At least 1 hour.'], ['Agency floor (min per day)', 'agencyFloor', 'Weeknights 15 to 20 minutes.'],
+  ['Guitar target (days per week)', 'guitarDays', ''], ['Cyber study target (days per week)', 'studyDays', ''], ['Agency target (days per week)', 'agencyDays', 'Operator Contract: 4 hrs/week target, 3 floor.'],
+  ['Workouts target (per week)', 'workoutsPerWeek', 'Tue, Thu, Sat.'], ['Clean streak carried in (days)', 'cleanCarry', 'Streak before the log started.']
+];
+$('set').innerHTML = SET.map(s => '<div class="field"><label>' + s[0] + '</label><input type="number" min="0" data-g="' + s[1] + '" value="' + G[s[1]] + '"><div class="dim" style="font-size:12px;margin-top:4px">' + s[2] + '</div></div>').join('') +
+  '<div class="field"><label>Log start date (a Monday)</label><input type="date" id="sd" value="' + S.settings.startDate + '"></div>';
+document.querySelectorAll('input[data-g]').forEach(i => i.onchange = () => { G[i.dataset.g] = Math.max(0, +i.value || 0); EJ.save(); });
+$('sd').onchange = () => { if ($('sd').value) { S.settings.startDate = $('sd').value; EJ.save(); } };
+
+const AREAS = (S.areas || []).map(a => [a.name, a.timing, a.goal, a.status]);
+$('areas').innerHTML = '<tr><th>Area</th><th>Timing</th><th>Goal</th><th>Status</th></tr>' + AREAS.map(a => '<tr><td><b>' + esc(a[0]) + '</b></td><td class="muted">' + esc(a[1]) + '</td><td>' + esc(a[2]) + '</td><td class="muted">' + esc(a[3]) + '</td></tr>').join('');
+
+/* ---------- backup ---------- */
+$('url').value = S.settings.syncUrl; $('tok').value = S.settings.syncToken;
+const say = (t, bad) => { $('msg').textContent = t; $('msg').style.color = bad ? 'var(--bad)' : ''; };
+$('url').onchange = () => { S.settings.syncUrl = $('url').value.trim(); EJ.save(); };
+$('tok').onchange = () => { S.settings.syncToken = $('tok').value.trim(); EJ.save(); };
+$('bk').onclick = async () => {
+  S.settings.syncUrl = $('url').value.trim(); S.settings.syncToken = $('tok').value.trim(); EJ.save();
+  if (!S.settings.syncUrl) return say('Add the backup URL first.', true);
+  say('Backing up…');
+  const r = await EJ.push();
+  if (r.ok) say('Backed up ✓ Your Sheet has the latest copy.');
+  else if (r.conflict) { say(r.error + (r.at ? ' (saved ' + r.at + ')' : '') + '. Nothing was overwritten.', true); EJ.conflictDialog(r, true); }
+  else say('Backup failed: ' + r.error + '. Your data is still safe on this device.', true);
+};
+$('rs').onclick = async () => { if (!(await EJ.ask('Restore from Sheet?', 'This replaces everything on this device with the copy in your Google Sheet. Download a copy first if you are not sure.', 'Replace', 'Cancel'))) return; try { await EJ.restore(); say('Restored. Reloading...'); setTimeout(() => location.reload(), 600); } catch (e) { say(e.message, true); } };
+$('ex').onclick = () => EJ.exportJson();
+// Load a copy: for moving your data to a new phone or browser (the file from "Download a copy").
+$('im').onclick = () => $('imFile').click();
+$('imFile').onchange = async () => {
+  const file = $('imFile').files[0]; $('imFile').value = '';
+  if (!file) return;
+  if (!(await EJ.ask('Load this copy?', 'This replaces everything on this device with "' + file.name + '". What is here now is kept as a safety copy inside this browser.', 'Replace', 'Cancel'))) return;
+  try { EJ.importText(await file.text()); say('Loaded. Reloading...'); setTimeout(() => location.reload(), 600); } catch (e) { say(e.message, true); }
+};
+
+drawGoals();
+// "Edit first" from a journal idea opens that goal straight away.
+(async () => {
+  const m = location.hash.match(/^#edit=(.+)$/); if (!m) return;
+  history.replaceState(null, '', location.pathname);
+  const g = S.goalList.find(x => x.id === decodeURIComponent(m[1])); if (!g) return;
+  await editGoal(g); drawGoals();
+})();
+</script></body></html>

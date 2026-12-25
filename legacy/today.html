@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=eff5cae7-e2a7-44f3-b75c-5ad7b294ee74
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. --><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today · EJ Dashboard</title><link rel="stylesheet" href="style.css"><script src="theme.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#12163C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="EJ Plan"></head>
+<body><div class="wrap" style="max-width:520px">
+<div id="nav"></div>
+<div class="row between" style="margin-bottom:18px">
+  <div><div class="muted" id="dateLine"></div><h1 id="title">Today</h1></div>
+  <div class="weekbtns"><button id="prev" aria-label="Previous day">&#8249;</button><button id="next" aria-label="Next day">&#8250;</button></div>
+</div>
+<div style="text-align:center;margin:10px 0 26px" data-sec="ring" data-secname="Score ring">
+  <div class="ring" id="ring"></div>
+</div>
+<div data-sec="talk" data-secname="Talk about my day">
+<div class="talk-pair"><a class='btn' href='/dump' id='dumpLink'>🧠 Brain dump</a><button class="btn ghost" id="talkBtn">🎤 Talk about my day</button></div>
+<div id="talkHost" style="margin-bottom:22px"></div>
+</div>
+<div data-sec="plan" data-secname="Today's plan">
+<div class="row between" style="margin:0 4px 12px"><h2 style="margin:0">Today's plan</h2><a class='chip small' href='/plan' id='planLink' style='display:inline-flex;align-items:center'>Edit plan</a></div>
+<div class="stack" id="planList" style="margin-bottom:28px"></div>
+</div>
+<div data-sec="todos" data-secname="To-do">
+<div class="row between" style="margin:0 4px 12px"><h2 style="margin:0">To-do</h2><span class="dim" style="font-size:12px" id="todoCount"></span></div>
+<div class="stack" id="todoList"></div>
+<div class="todo-add"><input type="text" id="todoNew" maxlength="120" placeholder="Add a to-do, like Get gas" aria-label="New to-do"><button class="btn ghost" id="todoAdd">Add</button></div>
+</div>
+<div data-sec="habits" data-secname="Habits" data-editor="habits">
+<div class="row between" style="margin:0 4px 12px"><h2 style="margin:0">Habits</h2><button class="chip small" id="myHabitsBtn">Your own habits</button></div>
+<div class="stack" id="list"></div>
+</div>
+<p class="dim" style="text-align:center;margin-top:22px" data-sec="tip" data-secname="Tip">Tap a row to tick it. Workout only counts on Tue, Thu and Sat.</p>
+</div>
+<script src="data.js"></script>
+<script src="edit.js"></script>
+<script src="goals.js"></script>
+<script src="plan.js"></script>
+<script src="talk.js"></script>
+<script>
+EJ.nav('today.html');
+const P = EJPlan;
+let cur = EJ.todayKey();
+
+function drawPlan() {
+  const p = EJ.S.plans[cur], el = document.getElementById('planList');
+  if (!p || !p.items.length) {
+    el.innerHTML = '<div class="card" style="padding:20px 24px;text-align:center"><p class="muted" style="margin:0 0 14px">No plan for this day yet.</p><a class="btn" href="plan.html">Plan this day</a></div>';
+    return;
+  }
+  const t = P.dayTotals(cur);
+  el.innerHTML = p.items.map(it => {
+    const sub = P.subjectById(it.subjectId);
+    const when = it.start ? P.clock(P.toMin(it.start)) : it.when === 'time' && it.time ? P.clock(P.toMin(it.time)) : (P.WHENS.find(w => w[0] === it.when) || ['', 'Anytime'])[1];
+    const actual = it.actual == null ? it.minutes : it.actual;
+    return '<div class="planrow' + (it.done ? ' on' : '') + '" style="--c:' + P.colorOf(sub) + '">' +
+      '<button class="dot' + (it.done ? ' on' : '') + '" data-done="' + it.id + '" aria-pressed="' + it.done + '" aria-label="' + (it.done ? 'Uncheck ' : 'Check off ') + EJ.esc(it.name) + '">' + EJ.CHECK + '</button>' +
+      '<div class="pr-main"><b><span class="sw"></span>' + EJ.esc(it.name) + '</b><span class="dim">' + P.dur(it.minutes) + ' planned · ' + when + '</span>' +
+      '<div class="mins"><span class="dim">Actual</span>' +
+      '<button class="iconbtn" data-step="-5" data-id="' + it.id + '" aria-label="5 minutes less">−</button>' +
+      '<input type="number" inputmode="numeric" min="0" max="1440" value="' + actual + '" data-id="' + it.id + '" aria-label="Actual minutes for ' + EJ.esc(it.name) + '">' +
+      '<button class="iconbtn" data-step="5" data-id="' + it.id + '" aria-label="5 minutes more">+</button><span class="dim">min</span></div></div></div>';
+  }).join('') + '<p class="dim" style="font-size:13px;margin:4px 6px 0">' + t.done + ' of ' + t.items + ' done · ' + P.dur(t.did) + ' of ' + P.dur(t.planned) + ' planned</p>';
+}
+
+function draw() {
+  const info = EJ.dayInfo(cur), d = info.date;
+  document.getElementById('dateLine').textContent = EJ.long(d);
+  document.getElementById('title').textContent = cur === EJ.todayKey() ? 'Today' : EJ.DAYS[d.getDay()];
+  document.getElementById('ring').innerHTML = EJ.ring(info.score, 190, 16) +
+    '<div class="c"><b style="font-size:42px">' + EJ.pct(info.score) + '</b><span>' + (info.logged ? info.done + ' of ' + info.needed + ' done' : 'not logged yet') + '</span></div>';
+  drawPlan();
+  const rows = EJ.habitsOn(cur).map(h => {
+    const off = h.workoutOnly && !info.workoutDay;
+    const on = !!info.c[h.id];
+    const label = EJ.esc(h.name) + (!h.scored ? ' <span class="dim" style="font-weight:500;font-size:12px">(not scored)</span>' : '') + (off ? ' <span class="dim" style="font-weight:500;font-size:12px">(rest day)</span>' : '') + (!off && EJ.scoreOff(h.id, cur) ? ' <span class="dim" style="font-weight:500;font-size:12px">(paused, not scored)</span>' : '');
+    return '<button class="pill ' + (on ? 'on' : '') + (off ? ' off' : '') + '" data-id="' + h.id + '"' + (off ? ' disabled' : '') + '><span>' + label + '</span><span class="dot">' + EJ.CHECK + '</span></button>';
+  }).join('') + EJTalk.myHabits().filter(h => !h.added || h.added <= cur).map(h => {
+    const on = !!info.c[h.id];
+    return '<button class="pill ' + (on ? 'on' : '') + '" data-id="' + h.id + '"><span>' + EJ.esc(h.name) + ' <span class="dim" style="font-weight:500;font-size:12px">(your habit, not scored)</span></span><span class="dot">' + EJ.CHECK + '</span></button>';
+  }).join('');
+  document.getElementById('list').innerHTML = rows;
+  drawTodos();
+  document.querySelectorAll('#list .pill').forEach(b => b.onclick = () => { EJ.toggle(cur, b.dataset.id); draw(); });
+}
+
+// Checklist taps (one listener for the whole list).
+const planList = document.getElementById('planList');
+const itemOf = id => (EJ.S.plans[cur].items || []).find(x => x.id === id);
+planList.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.done) {
+    const it = itemOf(b.dataset.done), input = planList.querySelector('input[data-id="' + it.id + '"]');
+    P.setDone(cur, it.id, !it.done, input ? input.value : it.minutes);
+    return draw();
+  }
+  if (b.dataset.step) {
+    const it = itemOf(b.dataset.id), input = planList.querySelector('input[data-id="' + it.id + '"]');
+    const v = Math.max(0, Math.min(1440, (+input.value || 0) + +b.dataset.step));
+    P.setDone(cur, it.id, it.done, v);
+    return draw();
+  }
+});
+planList.addEventListener('change', e => {
+  const i = e.target.closest('input[data-id]'); if (!i) return;
+  const it = itemOf(i.dataset.id);
+  P.setDone(cur, it.id, it.done, i.value);
+  draw();
+});
+
+// To-dos: errands with no times. Unfinished ones carry over to the next day.
+function drawTodos() {
+  const list = EJTalk.todosFor(cur), open = list.filter(t => !t.done).length;
+  document.getElementById('todoCount').textContent = list.length ? open + ' left' : '';
+  document.getElementById('todoList').innerHTML = list.length ? list.map(t =>
+    '<div class="todo' + (t.done ? ' on' : '') + '"><button class="pill' + (t.done ? ' on' : '') + '" data-todo="' + t.id + '" aria-pressed="' + !!t.done + '"><span>' + EJ.esc(t.text) +
+    (!t.done && t.added < cur ? ' <span class="dim" style="font-weight:500;font-size:12px">(from ' + EJ.nice(EJ.parse(t.added)) + ')</span>' : '') + '</span><span class="dot">' + EJ.CHECK + '</span></button>' +
+    '<button class="iconbtn todo-x" data-rm="' + t.id + '" aria-label="Delete ' + EJ.esc(t.text) + '">✕</button></div>').join('')
+    : '<p class="dim" style="margin:0 4px 4px;font-size:13px">No to-dos. Add one below, or say errands in a Brain dump.</p>';
+}
+document.getElementById('todoList').addEventListener('click', e => {
+  const b = e.target.closest('[data-todo]'), x = e.target.closest('[data-rm]');
+  if (b) { const t = EJ.S.todos.find(y => y.id === b.dataset.todo); if (t) EJTalk.setTodo(t.id, !t.done, cur); }
+  if (x) EJTalk.removeTodo(x.dataset.rm);
+  if (b || x) drawTodos();
+});
+const addTodo = () => { const i = document.getElementById('todoNew'); if (EJTalk.addTodo(i.value, cur > EJ.todayKey() ? cur : EJ.todayKey())) { i.value = ''; drawTodos(); } else i.focus(); };
+document.getElementById('todoAdd').onclick = addTodo;
+document.getElementById('todoNew').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+
+// Talk about my day: saved to your journal first, then you choose what to fill in.
+const talk = EJTalk.box({ title: 'Talk about my day', go: 'Save', hint: 'Say what you did, your win, what got in the way. It goes in your journal, and you choose what gets filled in.',
+  placeholder: 'Like: "Did my Bible time, 45 minutes of cyber, guitar for 15, worked out. Win was finishing module 3."',
+  onSave: (text, out) => EJTalk.saveAndRead(text, out, { kind: 'day', src: 'today', date: () => cur }) });
+talk.hidden = true;
+document.getElementById('talkHost').appendChild(talk);
+document.getElementById('talkBtn').onclick = () => { talk.hidden = !talk.hidden; if (!talk.hidden) talk.querySelector('textarea').focus(); };
+EJTalk.bindReview(talk, () => { draw(); const r = talk.querySelector('.rev[data-e]'); if (r) { const e = EJTalk.entryById(r.dataset.e); talk.querySelector('.talk-out').innerHTML = e ? EJTalk.reviewHtml(e) : ''; } });
+document.getElementById('myHabitsBtn').onclick = async () => { await EJTalk.editMyHabits(); draw(); };
+
+document.getElementById('prev').onclick = () => { cur = EJ.key(EJ.addDays(EJ.parse(cur), -1)); draw(); };
+document.getElementById('next').onclick = () => { cur = EJ.key(EJ.addDays(EJ.parse(cur), 1)); draw(); };
+draw();
+</script></body></html>
