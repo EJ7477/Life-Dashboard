@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — Life Dashboard</title>
+  <!--
+    login.html — standalone sign-in page for the Life Dashboard.
+    No sign-up form on purpose: this is a private app with exactly two
+    accounts (EJ + Chester), created in the Supabase dashboard with
+    public sign-ups turned OFF. See the migration plan §5.
+
+    Styling note: the current site source wasn't available when this was
+    written, so this uses a plain, neutral card layout. To match the rest
+    of the dashboard, copy the site's fonts/colors into the CSS variables
+    below (or link the site's shared stylesheet and delete this <style>).
+  -->
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1a1d21;
+      --muted: #6b7280;
+      --border: #d9dde3;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --error-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+      --radius: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111418; --card: #1a1e24; --text: #f3f4f6; --muted: #9ca3af;
+        --border: #2e343d; --accent: #3b82f6;
+        --error-bg: #2a1414; --error-text: #fca5a5; --error-border: #7f1d1d;
+        --warn-bg: #2a2110; --warn-text: #fcd34d; --warn-border: #78350f;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      padding: 24px 16px; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%; max-width: 380px; background: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 32px 28px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    .sub { margin: 0 0 24px; color: var(--muted); font-size: 0.95rem; }
+    label { display: block; margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; }
+    input {
+      width: 100%; padding: 11px 12px; margin-bottom: 16px; font-size: 1rem;
+      color: var(--text); background: var(--card);
+      border: 1px solid var(--border); border-radius: 8px;
+    }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button {
+      width: 100%; padding: 12px; font-size: 1rem; font-weight: 600;
+      color: var(--accent-text); background: var(--accent);
+      border: 0; border-radius: 8px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .msg {
+      display: none; margin-bottom: 16px; padding: 10px 12px;
+      border-radius: 8px; font-size: 0.92rem; line-height: 1.4;
+    }
+    .msg.error { display: block; background: var(--error-bg); color: var(--error-text); border: 1px solid var(--error-border); }
+    .msg.warn  { display: block; background: var(--warn-bg);  color: var(--warn-text);  border: 1px solid var(--warn-border); }
+    .foot { margin: 20px 0 0; color: var(--muted); font-size: 0.85rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Life Dashboard</h1>
+    <p class="sub">Log in to continue.</p>
+
+    <div id="msg" class="msg" role="alert" aria-live="polite"></div>
+
+    <form id="login-form" method="post" action="login.html" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="username"
+             inputmode="email" required autofocus>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+
+      <button id="submit" type="submit">Log in</button>
+    </form>
+
+    <p class="foot">Private dashboard — accounts are created by the owner only.</p>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    // Self-contained login (fixed Dec 25, 2026). The previous version imported
+    // ./supabase-client.js, which was never shipped in the deploy zip, so the
+    // module failed to load, no submit handler registered, and the form fell
+    // back to a native GET with credentials in the URL. This version talks to
+    // the Supabase Auth REST API directly and stores the session under the
+    // same localStorage key sync-final.js reads (sb-<ref>-auth-token).
+    (function () {
+      var form = document.getElementById('login-form');
+      var msg = document.getElementById('msg');
+      var submitBtn = document.getElementById('submit');
+      var CFG = window.SUPABASE_CONFIG || {};
+      var URL_ = CFG.SUPABASE_URL, KEY = CFG.SUPABASE_ANON_KEY;
+      var REF = (URL_ || '').replace('https://', '').split('.')[0];
+      var TOKEN_KEY = 'sb-' + REF + '-auth-token';
+
+      function showMsg(text, kind) {
+        msg.textContent = text;
+        msg.className = 'msg ' + (kind || 'error');
+      }
+      function safeNext() {
+        var next = new URLSearchParams(location.search).get('next') || '';
+        var ok = /^[a-z0-9._/-]+\.html(\?[a-z0-9._~!$&'()*+,;=:@%/-]*)?$/i.test(next)
+          && next.indexOf('//') !== 0 && next.indexOf('://') === -1;
+        return ok ? next : 'index.html';
+      }
+      function existingSession() {
+        try {
+          var s = JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
+          if (s && s.access_token) return s;
+          if (s && s.currentSession && s.currentSession.access_token) return s.currentSession;
+        } catch (e) {}
+        return null;
+      }
+
+      if (!URL_ || !KEY) {
+        showMsg('Supabase is not configured yet — config.js is missing the project URL or publishable key.', 'warn');
+      } else if (existingSession()) {
+        location.replace(safeNext());
+        return;
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var email = document.getElementById('email').value.trim();
+        var password = document.getElementById('password').value;
+        if (!email || !password) { showMsg('Enter your email and password.'); return; }
+        if (!URL_ || !KEY) { showMsg('Supabase is not configured yet — config.js is missing the project URL or publishable key.', 'warn'); return; }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Logging in…';
+        msg.className = 'msg';
+
+        fetch(URL_ + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok || !j.access_token) {
+              var m = j.error_description || j.msg || j.message || j.error || ('HTTP ' + r.status);
+              throw new Error(m);
+            }
+            // Store the full session (access_token, refresh_token, user)
+            // where sync-final.js's auth guard expects it.
+            try { localStorage.setItem(TOKEN_KEY, JSON.stringify(j)); } catch (e) {}
+            location.replace(safeNext());
+          });
+        }).catch(function (err) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Log in';
+          var m = (err && err.message) || '';
+          showMsg(/invalid login credentials|invalid_grant/i.test(m)
+            ? 'That email/password combo didn’t work. Check both and try again.'
+            : /failed to fetch|network/i.test(m)
+              ? 'Couldn’t reach the server. Check your connection and try again.'
+              : (m || 'Login failed. Try again.'));
+          document.getElementById('password').select();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
