@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Log in — Life Dashboard</title>
   <!--
     login.html — standalone sign-in page for the Life Dashboard.
@@ -55,13 +55,13 @@
     .sub { margin: 0 0 24px; color: var(--muted); font-size: 0.95rem; }
     label { display: block; margin: 0 0 6px; font-size: 0.9rem; font-weight: 600; }
     input {
-      width: 100%; padding: 11px 12px; margin-bottom: 16px; font-size: 1rem;
+      width: 100%; padding: 13px 12px; margin-bottom: 16px; font-size: 16px; min-height: 48px;
       color: var(--text); background: var(--card);
       border: 1px solid var(--border); border-radius: 8px;
     }
     input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     button {
-      width: 100%; padding: 12px; font-size: 1rem; font-weight: 600;
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 600; min-height: 50px; touch-action: manipulation;
       color: var(--accent-text); background: var(--accent);
       border: 0; border-radius: 8px; cursor: pointer;
     }

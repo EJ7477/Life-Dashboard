@@ -263,7 +263,70 @@ background:rgba(255,255,255,.1);border:1px solid var(--edge);color:var(--ink);fo
 .movebtns button:active{transform:scale(.9)}
 .taprow{cursor:pointer}
 @media(max-width:640px){.progstats{grid-template-columns:repeat(3,1fr)}.progring{width:112px;height:112px;flex-basis:112px}}
-</style></head>
+</style>
+<style id="flight-build">
+/* Dec 29 2026 flight build: phone-first fixes + progress/log/calendar/chat */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100%}
+body{touch-action:manipulation;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+button,input,textarea,select,a{touch-action:manipulation}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],input[type=password],textarea,select,#talkText{font-size:16px!important}
+.pillbtn,.solidbtn,.seg button,.dock button{min-height:44px}
+.iconbtn{width:40px;height:40px;flex-basis:40px}
+.box{width:34px;height:34px;flex-basis:34px}
+.stepper button{width:48px;height:48px}
+.movebtns button{width:40px;height:40px}
+.label .open{padding:8px 2px}
+.card{min-width:0;overflow-wrap:break-word}
+img,svg{max-width:100%}
+.sheet{max-height:92dvh;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+.dock{bottom:calc(12px + env(safe-area-inset-bottom));scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.dock button{scroll-snap-align:start}
+.topbar{padding-top:calc(12px + env(safe-area-inset-top))}
+@keyframes growbar{from{height:3px}to{height:var(--h)}}
+@keyframes ringin{from{stroke-dashoffset:351.8}}
+.minibars{display:flex;align-items:flex-end;gap:5px;height:86px;margin-top:14px}
+.minibars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;min-width:0}
+.minibars .col i{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--accent),var(--accent2));animation:growbar .8s cubic-bezier(.25,1.1,.4,1) both}
+.minibars .col.dim i{background:rgba(255,255,255,.16)}
+.minibars .col span{font-size:9.5px;color:var(--faint);font-weight:700;white-space:nowrap}
+.ringrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.miniring{flex:1;min-width:88px;text-align:center}
+.miniring .ringmini{width:76px;height:76px;margin:0 auto;font-size:17px}
+.miniring .ringmini span{width:58px;height:58px;background:rgba(10,12,30,.88);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.miniring p{font-size:11px;color:var(--faint);font-weight:700;margin-top:7px;text-transform:uppercase;letter-spacing:.08em}
+.calstrip{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:14px 0}
+.calstrip button{all:unset;cursor:pointer;text-align:center;padding:10px 2px;border-radius:15px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);min-height:58px}
+.calstrip button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.calstrip .d{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:800}
+.calstrip .n{display:block;font-size:19px;font-weight:900;margin-top:2px}
+.calstrip .dot{display:block;width:6px;height:6px;border-radius:50%;background:var(--hot);margin:4px auto 0}
+.logday{border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:13px 15px;margin-bottom:10px;background:rgba(0,0,0,.18)}
+.logday summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:44px}
+.logday summary::-webkit-details-marker{display:none}
+.logday .body{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.6}
+.logday .body b{color:var(--ink)}
+.chatlog{display:flex;flex-direction:column;gap:9px;max-height:46dvh;overflow:auto;padding:4px 2px;margin-bottom:12px}
+.msg2{max-width:86%;padding:11px 14px;border-radius:19px;font-size:14.5px;line-height:1.5;overflow-wrap:break-word}
+.msg2.me{align-self:flex-end;background:var(--accent);color:#10142e;border-bottom-right-radius:6px}
+.msg2.bot{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid var(--edge);border-bottom-left-radius:6px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chiprow button{all:unset;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--edge);color:var(--muted)}
+@media(max-width:640px){
+ main{padding:18px 13px 26px}.card{padding:18px 17px;border-radius:26px}
+ .topbar{padding-left:14px;padding-right:14px;gap:8px}
+ .topbar .pillbtn{padding:10px 13px;font-size:12.5px}
+ h1{font-size:32px}.hero .clock{font-size:clamp(52px,17vw,72px)}
+ .ringwrap{flex-wrap:wrap}.bigring{width:118px;height:118px;flex-basis:118px}
+ .block time{width:64px;flex-basis:64px;font-size:12px}
+ .days{grid-template-columns:repeat(2,1fr)}
+ .talkrow .pillbtn{min-width:0;flex:1 1 100%}
+ .dock{left:8px;right:8px;transform:none;justify-content:flex-start}
+ .dock button{padding:12px 15px}
+ .proghead{flex-wrap:wrap}
+}
+</style>
+</head>
 <body data-version="final">
 <div class="topbar"><div class="orb"></div>
  <div><b>Life Dashboard</b><small>Steward the day</small></div><div class="sp"></div>
@@ -294,12 +357,17 @@ background:rgba(255,255,255,.1);border:1px solid var(--edge);color:var(--ink);fo
     <button class="pillbtn" id="talkPlanBtn" onclick="openTalk('plan')">🎤 Talk my plan</button>
     <button class="pillbtn" id="talkDumpBtn" onclick="openTalk('dump')">🧠 Brain dump</button>
    </div>
-   <p class="note" style="font-size:12px;color:var(--faint);margin-top:10px">Talk or type. Your words are saved first, then sorted into journal, to-dos, ideas, or plan blocks.</p></section>
+   <p class="note" style="font-size:12px;color:var(--faint);margin-top:10px">This is the one brain-dump place. Talk or type — words save to your journal first, then sort into to-dos, Someday/Maybe, ideas, or plan blocks.</p></section>
+  <section class="card" data-block="progress"><div class="label">Progress <span class="open" onclick="openSheet('logSheet')">day log ›</span></div>
+   <div data-r="progressCard"></div></section>
   <section class="card" data-block="water" data-widget="water"></section>
   <section class="card tappable" data-block="habits" onclick="if(!event.target.closest('button'))openSheet('habitsSheet')">
    <div class="label">Habits <span class="open">Open ›</span></div><div data-r="habitsMini"></div></section>
-  <section class="card" data-block="plan"><div class="label">Today's plan <span class="open">your blocks</span></div>
-   <div data-r="blocks"></div></section>
+  <section class="card" data-block="plan"><div class="label">Today's plan <span class="open" onclick="openCalendar()">calendar ›</span></div>
+   <div data-r="blocks"></div>
+   <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+    <button class="pillbtn" onclick="addCalendarEvent(todayKey())">+ Add event today</button>
+    <button class="pillbtn" onclick="openCalendar()">Open calendar</button></div></section>
   <section class="card tappable" data-block="goals" onclick="if(!event.target.closest('button'))openSheet('goalsSheet')">
    <div class="label">Goals <span class="open">Open ›</span></div><div data-r="goalsMini"></div></section>
   <section class="card" data-block="sleep" data-widget="sleep"></section>
@@ -310,22 +378,39 @@ background:rgba(255,255,255,.1);border:1px solid var(--edge);color:var(--ink);fo
   <section class="card tappable" data-block="ideas" onclick="if(!event.target.closest('button,input'))openSheet('ideasSheet')">
    <div class="label">Ideas / later <span class="open">Open ›</span></div><div data-r="ideas"></div></section>
   <section class="card" data-block="reading" data-widget="reading"></section>
-  <section class="card" data-block="todos"><div class="label">To-dos</div><div data-r="todos"></div></section>
+  <section class="card" data-block="todos"><div class="label">To-dos</div><div data-r="todos"></div>
+   <div style="display:flex;gap:9px;margin-top:12px"><input type="text" id="todoQuick" placeholder="Add a to-do…" autocomplete="off" onkeydown="if(event.key==='Enter')quickAdd('todos','todoQuick')">
+   <button class="solidbtn" onclick="quickAdd('todos','todoQuick')">Add</button></div></section>
+  <section class="card" data-block="someday"><div class="label">Someday / Maybe <span class="open" onclick="openSheet('somedaySheet')">Open ›</span></div>
+   <p class="note" style="font-size:12px;color:var(--faint);margin-top:8px">Instagram videos and AI-email tasks Chester saves for you land here.</p>
+   <div data-r="someday"></div>
+   <div style="display:flex;gap:9px;margin-top:12px"><input type="text" id="somedayQuick" placeholder="Add someday / maybe…" autocomplete="off" onkeydown="if(event.key==='Enter')quickAdd('someday','somedayQuick')">
+   <button class="solidbtn" onclick="quickAdd('someday','somedayQuick')">Add</button></div></section>
+  <section class="card" data-block="log"><div class="label">Day log <span class="open" onclick="openSheet('logSheet')">all days ›</span></div>
+   <div data-r="logMini"></div></section>
+  <section class="card" data-block="chat"><div class="label">Ask Chester <span class="open">on-device sorter</span></div>
+   <p class="note" style="font-size:12.5px;margin-top:9px">Type “todo: …”, “someday: …”, “tomorrow 3pm Guitar”, “drank water”, or “how am I doing?” It sorts and saves instantly. This is not a live AI model yet — no key lives in the app.</p>
+   <div class="chiprow">
+    <button onclick="chatChip('How am I doing?')">How am I doing?</button>
+    <button onclick="chatChip('todo: ')">Add a to-do</button>
+    <button onclick="chatChip('someday: ')">Someday / maybe</button>
+    <button onclick="openSheet('chatSheet')">Open chat</button></div>
+   <div style="display:flex;gap:9px"><input type="text" id="chatQuick" placeholder="Tell Chester…" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat('chatQuick')">
+   <button class="solidbtn" onclick="sendChat('chatQuick')">Send</button></div></section>
   <section class="card" data-block="week"><div class="label">The week <span class="open">week rings</span></div>
    <div data-r="week"></div></section>
-  <section class="card" data-block="dump"><div class="dump"><div class="orb2"></div>
-   <input id="dumpInput" placeholder="Brain dump — type it loose…" onkeydown="if(event.key==='Enter')sortDump()">
-   <button class="solidbtn" onclick="sortDump()">Sort it</button></div></section>
  </div>
  <p class="verse" style="margin-top:8px;text-align:center"><b>Romans 8:5</b> — set your mind on the things of the Spirit. Tap anything to see its progress.</p>
 </main>
 <div class="dock">
  <button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})">Today</button>
+ <button onclick="openCalendar()">Calendar</button>
+ <button onclick="openSheet('logSheet')">Log</button>
  <button onclick="openSheet('habitsSheet')">Habits</button>
  <button onclick="openSheet('goalsSheet')">Goals</button>
- <button onclick="openSheet('ideasSheet')">Ideas</button>
+ <button onclick="openSheet('somedaySheet')">Someday</button>
+ <button onclick="openSheet('chatSheet')">Chester</button>
  <button onclick="openSheet('moreSheet')">Everything</button>
- <button onclick="openSheet('lookSheet')">Look</button>
 </div>
 <!-- shared popup sheets -->
 <div class="scrim" id="habitsSheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
@@ -349,6 +434,7 @@ background:rgba(255,255,255,.1);border:1px solid var(--edge);color:var(--ink);fo
  <div class="label" style="margin:16px 0 6px">To-dos</div><div data-r="todos"></div>
  <div style="display:flex;gap:9px;margin-top:12px"><input type="text" id="todoQuickS" placeholder="Add a to-do…">
  <button class="solidbtn" onclick="quickAdd('todos','todoQuickS')">Add</button></div>
+ <div class="label" style="margin:22px 0 6px">Someday / Maybe</div><div data-r="someday"></div>
  <div class="label" style="margin:22px 0 6px">Money</div><div data-r="money"></div>
  <div class="label" style="margin:22px 0 6px">Habit grid</div><div data-r="grid"></div>
  <div class="label" style="margin:22px 0 6px">Goals by area</div><div data-r="areas"></div>
@@ -375,6 +461,35 @@ background:rgba(255,255,255,.1);border:1px solid var(--edge);color:var(--ink);fo
  <div id="editFields"></div>
  <button class="sheet-close" id="editSave">Save</button>
  <button class="sheet-close" style="background:rgba(255,255,255,.1);color:var(--ink);margin-top:10px" onclick="closeSheets()">Cancel</button></div></div>
+<div class="scrim" id="calendarSheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+ <div class="grab"></div><h2>Calendar</h2>
+ <p class="sub">Tap a day, add or edit events right here. “Google Calendar” on an event opens Google with it pre-filled. Your daily plan blocks stay as your template.</p>
+ <div data-r="calendar"></div>
+ <button class="sheet-close" onclick="closeSheets()">Done</button></div></div>
+<div class="scrim" id="logSheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+ <div class="grab"></div><h2>Day log</h2>
+ <p class="sub">Every day, kept: score, habits, goals, journal, water, sleep, plan. Tap a day to open it.</p>
+ <div data-r="logFull"></div>
+ <button class="sheet-close" onclick="closeSheets()">Done</button></div></div>
+<div class="scrim" id="somedaySheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+ <div class="grab"></div><h2>Someday / Maybe</h2>
+ <p class="sub">Instagram videos, AI-email tasks, and later ideas — Chester adds here so nothing gets lost. Edit mode renames or removes.</p>
+ <div data-r="someday"></div>
+ <div style="display:flex;gap:9px;margin-top:14px"><input type="text" id="somedayQuickS" placeholder="Add someday / maybe…" autocomplete="off" onkeydown="if(event.key==='Enter')quickAdd('someday','somedayQuickS')">
+ <button class="solidbtn" onclick="quickAdd('someday','somedayQuickS')">Add</button></div>
+ <button class="sheet-close" onclick="closeSheets()">Done</button></div></div>
+<div class="scrim" id="chatSheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+ <div class="grab"></div><h2>Ask Chester</h2>
+ <p class="sub">On-device sorter, not a live AI model yet — nothing leaves the app and no API key is stored here. It saves first, then sorts: to-dos, Someday/Maybe, ideas, plan blocks, water, habit checks, and progress answers.</p>
+ <div class="chatlog" data-r="chatLog"></div>
+ <div class="chiprow">
+  <button onclick="chatChip('How am I doing?')">How am I doing?</button>
+  <button onclick="chatChip('todo: ')">To-do</button>
+  <button onclick="chatChip('someday: ')">Someday</button>
+  <button onclick="chatChip('tomorrow ')">Plan tomorrow</button></div>
+ <div style="display:flex;gap:9px"><input type="text" id="chatInput" placeholder="Tell Chester…" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat('chatInput')">
+ <button class="solidbtn" onclick="sendChat('chatInput')">Send</button></div>
+ <button class="sheet-close" onclick="closeSheets()">Done</button></div></div>
 <div class="scrim" id="talkSheet" onclick="if(event.target===this)closeSheets()"><div class="sheet">
  <div class="grab"></div><h2 id="talkTitle">Talk</h2><p class="sub" id="talkHint"></p>
  <textarea id="talkText" placeholder="Just talk. It figures out where everything goes."></textarea>
@@ -400,7 +515,8 @@ const SVG={
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'};
 function defaults(){return{
  editing:false,
- order:['hero','talk','water','habits','plan','goals','sleep','mood','money','move','ideas','reading','todos','week','dump'],
+ order:['hero','talk','progress','water','habits','plan','goals','sleep','mood','money','move','ideas','reading','todos','someday','week','log','chat'],
+ currentDate:'', dayLog:{}, calendarEvents:[], someday:[], chat:[],
  theme:{preset:'violet',bg:'#141038',accent:'#8fb7ff',accent2:'#c99aff',glow:'#4a5cff',hot:'#ffb35c'},
  widgets:{water:true,sleep:true,move:true,reading:false,mood:true},
  water:{n:2,target:8}, sleep:{h:7.5,target:8}, move:{min:15,target:30},
@@ -472,9 +588,7 @@ function defaults(){return{
   {id:uid(),date:'Dec 23',text:'Today was spent doing stuff with friends — lunch with Gavin, Drew, Gabe, Grant, Joseph and Griffin, a movie, coffee with Nick and Jake, games with grandma and grandpa, and building this app with AI.'},
   {id:uid(),date:'Dec 23',text:'Doing basically nothing today because of Christmas break.'}],
  review:{win:'',miss:'',next:''},
- week:[['Mon',21,'Drove to <b>Rockford</b>',72],['Tue',22,'Card + HOA answers',64],
-  ['Wed',23,'Supabase + <b>planner reels</b>',58],['Thu',24,'<b>Christmas Eve</b> · family',0],
-  ['Fri',25,'<b>Christmas</b>',0],['Sat',26,'Bible study 8:30a',0],['Sun',27,'Weekly review 7p',0]],
+ week:[], // computed from the real calendar + dayLog; never hard-code dates here
  anchors:'Bible time 5:55–6:20a daily · Family 8:30–10p · Prayer 10–10:15p · Lights out 10:30p · Rick Warren study Sat 8:30a · Weekly review Sun 7p',
  settings:{dayStart:'06:20',lightsOut:'22:30',cutoff:'12:00'}
 }}
@@ -482,18 +596,26 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
 if(!S.theme)S=defaults();
 migrate();
-function save(){localStorage.setItem(KEY,JSON.stringify(S));if(window.EJ_SYNC)EJ_SYNC.schedulePush()}
+function save(){snapshotToday();localStorage.setItem(KEY,JSON.stringify(S));if(window.EJ_SYNC)EJ_SYNC.schedulePush()}
 /* ---------- final: progress model ---------- */
 function migrate(){
- const BLOCK_ORDER_DEFAULT=['hero','talk','water','habits','plan','goals','sleep','mood','money','move','ideas','reading','todos','week','dump'];
+ const BLOCK_ORDER_DEFAULT=['hero','talk','progress','water','habits','plan','goals','sleep','mood','money','move','ideas','reading','todos','someday','week','log','chat'];
+ ['habits','goals','subjects','areas','blocks','todos','ideas','rhythm','links','journal','calendarEvents','someday','chat'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+ if(!S.dayLog||typeof S.dayLog!=='object'||Array.isArray(S.dayLog))S.dayLog={};
+ if(!S.money)S.money={target:1000,saved:0,incomeFloor:2000,roth:100,log:[],series:[0]};
+ if(!S.widgets)S.widgets={water:true,sleep:true,move:true,reading:false,mood:true};
+ ['water','sleep','move','reading','mood'].forEach(k=>{if(!S[k])S[k]=defaults()[k]});
  if(!Array.isArray(S.order)||!S.order.length)S.order=[...BLOCK_ORDER_DEFAULT];
+ S.order=S.order.filter(b=>b!=='dump'); // one brain dump only (Talk card)
  BLOCK_ORDER_DEFAULT.forEach(b=>{if(!S.order.includes(b))S.order.push(b)});
- S.habits.forEach((hb,i)=>{if(!hb.hist14)hb.hist14=[...seedWeek(i+2),...hb.hist]});
+ S.habits.forEach((hb,i)=>{if(!Array.isArray(hb.hist)||hb.hist.length!==7)hb.hist=[0,0,0,0,0,0,0];
+  if(!hb.hist14||hb.hist14.length!==14)hb.hist14=[...seedWeek(i+2),...hb.hist]});
  S.goals.forEach((g,i)=>{if(!g.series)g.series=seedSeries(g.pct,i+3)});
- S.subjects.forEach((s,i)=>{if(s.done==null)s.done=0;if(!s.series)s.series=seedSeries(s.minutes?Math.round(s.done/s.minutes*100):0,i+5)});
+ S.subjects.forEach((x,i)=>{if(x.done==null)x.done=0;if(!x.series)x.series=seedSeries(x.minutes?Math.round(x.done/x.minutes*100):0,i+5)});
  S.areas.forEach((a,i)=>{if(a.pct==null)a.pct=[82,64,38,22,57,61,70][i%7];if(!a.series)a.series=seedSeries(a.pct,i+7)});
  if(!S.money.series)S.money.series=[0,0,25,25,50,50,75,S.money.saved];
  ['water','sleep','move','reading'].forEach((k,i)=>{if(!S[k].series)S[k].series=seedSeries(widgetPct(k),i+11)});
+ ensureDay(false); // daily rollover; first run keeps existing checks, just stamps today
 }
 function seedWeek(seed){let x=seed*37%97;return Array.from({length:7},()=>{x=(x*53+29)%97;return x%10<7?1:0})}
 function seedSeries(endPct,seed){let x=seed*41%89;const pts=[];
@@ -520,7 +642,8 @@ function applyTheme(){const t=S.theme,r=document.documentElement.style;
 function setPreset(name){Object.assign(S.theme,PRESETS[name],{preset:name});save();applyTheme();toast('Look: '+name)}
 function setColor(k,v){S.theme[k]=v;S.theme.preset='custom';save();applyTheme()}
 /* ---------- sheets ---------- */
-function openSheet(id){closeSheets();document.getElementById(id).classList.add('open')}
+function openSheet(id){closeSheets();document.getElementById(id).classList.add('open');
+ if(id==='chatSheet')renderChat();if(id==='calendarSheet')renderCalendar();if(id==='logSheet')renderLog()}
 function closeSheets(){document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('open'))}
 let editCb=null;
 function editSheet(title,fields,cb){editCb=cb;
@@ -541,7 +664,7 @@ function toggleEdit(){S.editing=!S.editing;save();document.body.classList.toggle
  document.querySelectorAll('.editToggle').forEach(b=>{b.classList.toggle('on',S.editing);
   b.innerHTML=SVG.sliders+(S.editing?' Done':' Edit')});
  toast(S.editing?'Edit mode — drag blocks to reorder, tap a pencil to edit':'Edit mode off');renderAll()}
-const REORDERABLE=['habits','goals','blocks','subjects','areas','todos','ideas','rhythm','links'];
+const REORDERABLE=['habits','goals','blocks','subjects','areas','todos','ideas','someday','rhythm','links'];
 const edBtns=(kind,id)=>`${REORDERABLE.includes(kind)?`<span class="movebtns">
  <button onclick="event.stopPropagation();moveItem('${kind}','${id}',-1)" aria-label="Move up">↑</button>
  <button onclick="event.stopPropagation();moveItem('${kind}','${id}',1)" aria-label="Move down">↓</button></span>`:''}
@@ -583,6 +706,17 @@ const SCHEMAS={
   apply:(x,v)=>{x.when=v[0];x.what=v[1]},blank:()=>({id:uid(),when:'',what:''})},
  links:{title:'Link',fields:x=>[{label:'Name',value:x.name},{label:'Note',value:x.sub},{label:'URL',value:x.url}],
   apply:(x,v)=>{x.name=v[0];x.sub=v[1];x.url=v[2]},blank:()=>({id:uid(),name:'New link',sub:'',url:''})},
+ someday:{title:'Someday / Maybe',fields:x=>[{label:'Item',type:'textarea',value:x.text},
+   {label:'Source (Instagram, AI email…)',value:x.source||''},{label:'Link',value:x.url||''},
+   {label:'Note',type:'textarea',value:x.note||''}],
+  apply:(x,v)=>{x.text=v[0];x.source=v[1];x.url=v[2];x.note=v[3]},
+  blank:()=>({id:uid(),text:'New someday / maybe',done:false,source:'',url:'',note:'',addedBy:'EJ',createdAt:new Date().toISOString()})},
+ calendarEvents:{title:'Calendar event',fields:x=>[{label:'Date',type:'date',value:x.date},
+   {label:'Start time (e.g. 3:00p)',value:x.time},{label:'End time (optional)',value:x.end||''},
+   {label:'Name',value:x.name},{label:'Note',value:x.sub||''},{label:'Badge (optional)',value:x.chip||''},
+   {label:'Protected?',type:'select',options:['No','Yes'],value:x.prot?'Yes':'No'}],
+  apply:(x,v)=>{x.date=v[0]||todayKey();x.time=v[1];x.end=v[2];x.name=v[3];x.sub=v[4];x.chip=v[5];x.prot=v[6]==='Yes'},
+  blank:()=>({id:uid(),date:todayKey(),time:'12:00p',end:'',name:'New event',sub:'',chip:'',prot:false})},
  journal:{title:'Journal entry',fields:x=>[{label:'Date label',value:x.date},{label:'Entry',type:'textarea',value:x.text}],
   apply:(x,v)=>{x.date=v[0];x.text=v[1]},blank:()=>({id:uid(),date:'Today',text:''})}};
 function editItem(kind,id){const sc=SCHEMAS[kind],x=S[kind].find(i=>i.id===id);if(!x)return;
@@ -606,14 +740,18 @@ function renderBlocks(){fill('blocks',S.blocks.map(b=>`
  <div class="block ${b.prot?'protected':''}"><time>${esc(b.time)}</time>
  <div class="what taprow" onclick="openProgress('block','${b.id}')">${esc(b.name)}<small>${esc(b.sub||'')}</small></div>
  ${b.chip?`<span class="chip">${esc(b.chip)}</span>`:''}${edBtns('blocks',b.id)}</div>`).join('')
- +addBtn('blocks','+ Add plan block'))}
+ +addBtn('blocks','+ Add plan block')
+ +(eventsOn(todayKey()).length?'<div class="label" style="margin-top:16px">Calendar today</div>'+
+   eventsOn(todayKey()).map(e=>`<div class="block ${e.prot?'protected':''}"><time>${esc(e.time)}${e.end?'–'+esc(e.end):''}</time>
+   <div class="what">${esc(e.name)}<small>${esc(e.sub||'')}</small></div>${edBtns('calendarEvents',e.id)}</div>`).join(''):''))}
 function habitRow(h,full){const pct=habitPct(h);return `<div class="habit ${h.hist[6]?'done':''}">
  <button class="box" onclick="event.stopPropagation();toggleHabit('${h.id}')" aria-label="Check ${esc(h.name)}">${SVG.check}</button>
  <div class="name taprow" onclick="event.stopPropagation();openProgress('habit','${h.id}')">${esc(h.name)}${full?`<small>${h.streak}-day streak${h.scored?'':' · protected, not scored'} · tap for chart</small>`:''}
  ${pbar(pct,h.hist.reduce((a,b)=>a+b,0)+'/7 days')}</div>
  <div class="dots">${h.hist.map((d,j)=>`<i class="${d?'hit':''} ${j===6?'today':''}"></i>`).join('')}</div>
  ${edBtns('habits',h.id)}</div>`}
-function toggleHabit(id){const h=S.habits.find(x=>x.id===id);h.hist[6]=h.hist[6]?0:1;
+function toggleHabit(id){ensureDay(false);const h=S.habits.find(x=>x.id===id);h.hist[6]=h.hist[6]?0:1;
+ if(h.hist14)h.hist14[13]=h.hist[6];
  h.streak=Math.max(0,h.streak+(h.hist[6]?1:-1));save();renderAll()}
 function renderHabits(){fill('habitsMini',S.habits.slice(0,4).map(h=>habitRow(h)).join(''));
  fill('habitsFull',S.habits.map(h=>habitRow(h,1)).join('')+addBtn('habits','+ Add habit'))}
@@ -629,13 +767,18 @@ function renderGoals(){const act=S.goals.filter(g=>g.status==='active');
   <div class="diff"><i>${'●'.repeat(g.dots)}${'○'.repeat(3-g.dots)}</i> ${esc(g.diff)}</div>
   ${edBtns('goals',g.id)}</div>`).join('')+addBtn('goals','+ Add goal'))}
 function listHTML(kind){const tot=S[kind].length,dn=S[kind].filter(x=>x.done).length;
- return (tot?pbar(tot?dn/tot*100:0,dn+' of '+tot+' done'):'')+S[kind].map(x=>`<div class="todo ${x.done?'done':''}">
- <button class="box" onclick="toggleList('${kind}','${x.id}')">${SVG.check}</button>
- <div class="name">${esc(x.text)}</div>${edBtns(kind,x.id)}</div>`).join('')
- +addBtn(kind,kind==='todos'?'+ Add to-do':'+ Add idea')}
+ return (tot?pbar(tot?dn/tot*100:0,dn+' of '+tot+' done'):'<p class="note" style="margin-top:8px">Nothing here yet.</p>')
+ +S[kind].map(x=>`<div class="todo ${x.done?'done':''}">
+ <button class="box" onclick="toggleList('${kind}','${x.id}')" aria-label="Toggle">${SVG.check}</button>
+ <div class="name">${esc(x.text)}${x.source||x.note||x.url?`<small>${esc([x.source,x.note].filter(Boolean).join(' · '))}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--accent)">open link</a>`:''}</small>`:''}</div>${edBtns(kind,x.id)}</div>`).join('')
+ +addBtn(kind,kind==='todos'?'+ Add to-do':kind==='someday'?'+ Add someday / maybe':'+ Add idea')}
 function toggleList(kind,id){const x=S[kind].find(i=>i.id===id);x.done=!x.done;save();renderAll()}
-function quickAdd(kind,inputId){const el=document.getElementById(inputId);const v=el.value.trim();if(!v)return;
- S[kind].push({id:uid(),text:v,done:false});el.value='';save();renderAll();toast(kind==='todos'?'Added to to-dos':'Saved to ideas')}
+function quickAdd(kind,inputId){const el=document.getElementById(inputId);if(!el)return;
+ const v=el.value.trim();if(!v){el.focus();return} // trim ends only — internal spaces preserved exactly
+ if(kind==='someday')addSomeday(v,'EJ');
+ else S[kind].push({id:uid(),text:v,done:false});
+ el.value='';save();renderAll();
+ toast(kind==='todos'?'Added to to-dos':kind==='someday'?'Saved to Someday / Maybe':'Saved to ideas')}
 function renderMoney(){const m=S.money,pct=m.target?Math.min(100,Math.round(m.saved/m.target*100)):0;
  fill('money',`<div class="bignum">$${m.saved.toLocaleString()}<small> / $${m.target.toLocaleString()}</small></div>
  <p class="note" style="margin-top:6px">Starter emergency fund · ${pct}% there</p>
@@ -647,7 +790,7 @@ function renderMoney(){const m=S.money,pct=m.target?Math.min(100,Math.round(m.sa
  <button class="addbtn ed" onclick="editMoney()">Edit money figures</button>
  ${m.log.length?`<p class="note" style="margin-top:12px;font-size:12.5px">Recent: ${m.log.slice(-3).map(l=>esc(l)).join(' · ')}</p>`:''}`)}
 function moneyStep(n){S.money.saved=Math.max(0,S.money.saved+n);
- S.money.log.push((n>0?'+$':'−$')+Math.abs(n)+' · today');save();renderAll()}
+ S.money.log.push((n>0?'+$':'−$')+Math.abs(n)+' · '+shortKey(todayKey()));save();renderAll()}
 function editMoney(){const m=S.money;editSheet('Money figures',[
  {label:'Emergency fund target $',type:'number',value:m.target},{label:'Saved so far $',type:'number',value:m.saved},
  {label:'Income floor $/mo',type:'number',value:m.incomeFloor},{label:'Roth IRA $/mo',type:'number',value:m.roth}],
@@ -672,12 +815,13 @@ function renderSubjects(){fill('subjects',S.subjects.map(s=>{const pct=s.minutes
  <span class="stepper" style="gap:6px"><button style="width:38px;height:38px;font-size:17px" onclick="stepSubject('${s.id}',-5)">−</button>
  <button style="width:38px;height:38px;font-size:17px" onclick="stepSubject('${s.id}',5)">+</button></span>
  ${edBtns('subjects',s.id)}</div>`}).join('')+addBtn('subjects','+ Add subject'))}
-function stepSubject(id,n){const s=S.subjects.find(x=>x.id===id);s.done=Math.max(0,(s.done||0)+n);save();renderAll()}
-function renderWeek(){fill('week',`<div class="days">${S.week.map((d,i)=>`
- <div class="day ${i===3?'today':''}" onclick="openProgress('day',${i})"><div class="d">${d[0]}</div><div class="num">${d[1]}</div>
- <div class="mini">${d[2]}</div>
- <div class="ringmini" style="background:conic-gradient(var(--accent) ${(i===3?scorePct():d[3])*3.6}deg,rgba(255,255,255,.1) 0)">
- <span style="background:rgba(10,12,30,.85);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center">${i===3?scorePct():d[3]}%</span></div>
+function stepSubject(id,n){ensureDay(false);const s=S.subjects.find(x=>x.id===id);s.done=Math.max(0,(s.done||0)+n);save();renderAll()}
+function renderWeek(){const wk=computedWeek(),tk=todayKey();
+ fill('week',`<div class="days">${wk.map(d=>`
+ <div class="day ${d[4]===tk?'today':''}" onclick="openSheet('logSheet')"><div class="d">${d[0]}</div><div class="num">${d[1]}</div>
+ <div class="mini">${d[2]||'&nbsp;'}</div>
+ <div class="ringmini" style="background:conic-gradient(var(--accent) ${d[3]*3.6}deg,rgba(255,255,255,.1) 0)">
+ <span style="background:rgba(10,12,30,.85);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center">${d[3]}%</span></div>
  </div>`).join('')}</div>`)}
 function renderGrid(){fill('grid',S.habits.map(h=>`<div class="block taprow" onclick="openProgress('habit','${h.id}')"><div class="name">${esc(h.name)}
  <small>${h.streak}-day streak · ${habitPct(h)}% this week · tap for chart</small></div>
@@ -694,16 +838,16 @@ function renderSettings(){fill('settings',`
   <button class="pillbtn" onclick="exportData()">Export backup</button>
   <label class="pillbtn" style="cursor:pointer">Import backup<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
   <button class="pillbtn" onclick="resetDemo()">Reset</button></div>
- <p class="note" style="margin-top:10px;font-size:12px">Your data saves in this browser on this device. Export a backup regularly so you never lose it.</p>`)}
+ <p class="note" style="margin-top:10px;font-size:12px">Autosaves on this device and syncs to Supabase when signed in. Export a backup regularly so you never lose it.</p>`)}
 function editSettings(){editSheet('Anchors & settings',[
  {label:'Anchors',type:'textarea',value:S.anchors},{label:'Day start',value:S.settings.dayStart},
  {label:'Lights out',value:S.settings.lightsOut},{label:'Plan cutoff',value:S.settings.cutoff}],
  v=>{S.anchors=v[0];S.settings.dayStart=v[1];S.settings.lightsOut=v[2];S.settings.cutoff=v[3]})}
 function exportData(){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
- a.download='life-dashboard-backup.json';a.click();toast('Backup downloaded')}
+ a.download='life-dashboard-backup-'+todayKey()+'.json';a.click();toast('Backup downloaded')}
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);
- if(d.habits&&d.goals){S=d;migrate();save();applyTheme();renderAll();toast('Backup loaded')}else toast('That file is not a dashboard backup')}
+ if(d&&Array.isArray(d.habits)&&Array.isArray(d.goals)){S=d;migrate();save();applyTheme();renderAll();toast('Backup loaded')}else toast('That file is not a dashboard backup')}
  catch(e){toast('Could not read that file')}})}
 function resetDemo(){if(confirm('Reset the dashboard to the starting content? Export a backup first if you want to keep your edits.')){
  S=defaults();migrate();save();applyTheme();document.body.classList.remove('editing');renderAll();toast('Dashboard reset')}}
@@ -745,9 +889,9 @@ function widgetHTML(k){
  return ''}
 function renderWidgets(){document.querySelectorAll('[data-widget]').forEach(el=>{
  const k=el.dataset.widget;el.style.display=S.widgets[k]?'':'none';el.innerHTML=widgetHTML(k)})}
-function addWater(n){S.water.n=Math.max(0,Math.min(S.water.target,S.water.n+n));save();renderWidgets()}
-function stepWidget(k,f,n){S[k][f]=Math.max(0,Math.round((S[k][f]+n)*10)/10);save();renderWidgets()}
-function setMood(k,v){S.mood[k]=S.mood[k]===v?'':v;save();renderWidgets()}
+function addWater(n){ensureDay(false);S.water.n=Math.max(0,Math.min(S.water.target,S.water.n+n));save();renderAll()}
+function stepWidget(k,f,n){ensureDay(false);S[k][f]=Math.max(0,Math.round((S[k][f]+n)*10)/10);save();renderAll()}
+function setMood(k,v){ensureDay(false);S.mood[k]=S.mood[k]===v?'':v;save();renderAll()}
 function editWidget(k){const w=S[k];
  if(k==='water')editSheet('Water',[{label:'Daily target (glasses)',type:'number',value:w.target}],
   v=>{w.target=Math.max(1,v[0]);w.n=Math.min(w.n,w.target)});
@@ -770,11 +914,7 @@ function renderLook(){const t=S.theme;
   ${[['bg','Background'],['glow','Background glow'],['accent','Accent'],['accent2','Second accent'],['hot','Highlight / badges']]
    .map(c=>`<div class="colorrow"><div class="name">${c[1]}</div>
    <input type="color" value="${t[c[0]]}" oninput="setColor('${c[0]}',this.value)"></div>`).join('')}`)}
-/* ---------- dump ---------- */
-function sortDump(){const inp=document.getElementById('dumpInput');const v=inp.value.trim();if(!v)return;
- const isIdea=/idea|sometime|later|maybe/i.test(v);
- S[isIdea?'ideas':'todos'].push({id:uid(),text:v,done:false});inp.value='';save();renderAll();
- toast(isIdea?'Sorted into Ideas / later':'Sorted into To-dos')}
+/* Brain dump lives in the Talk card only (duplicate removed Dec 29, 2026). */
 /* ---------- talk buttons (restored from the legacy dashboard, Dec 24 2026) ----------
    Legacy behavior (legacy/talk.js): "Talk about my day" and "Talk my plan"
    opened a talk box; words were saved to the journal first, then sorted.
@@ -808,33 +948,24 @@ function toggleMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecog
 function saveTalk(){const ta=document.getElementById('talkText'),text=ta.value.trim();
  if(!text){ta.focus();return}
  if(talkListening&&talkRec)talkRec.stop();
- const d=new Date(),date=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ ensureDay(false);
  const label={day:'Talk about my day',plan:'Talk my plan',dump:'Brain dump'}[talkKind];
- S.journal.unshift({id:uid(),date:date+' · '+label,text:text}); // words saved first
+ S.journal.unshift({id:uid(),date:shortKey(todayKey())+' · '+label,dateKey:todayKey(),text:text}); // words saved first
  let sorted=[];
- if(talkKind==='plan'){
-  text.split(/\n|;/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
-   const m=line.match(/^(\d{1,2}(?::\d{2})?\s*(?:a|p|am|pm)?)\s*[-–:]?\s+(.+)$/i);
-   if(m){S.blocks.push({id:uid(),time:m[1].replace(/\s+/g,''),name:m[2],sub:'From Talk my plan'});sorted.push(m[2])}});
- }else{
-  text.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
-   const todo=line.match(/^todo:\s*(.+)$/i),idea=line.match(/^idea:\s*(.+)$/i);
-   if(todo){S.todos.push({id:uid(),text:todo[1],done:false});sorted.push('To-do: '+todo[1])}
-   else if(idea){S.ideas.push({id:uid(),text:idea[1],done:false});sorted.push('Idea: '+idea[1])}
-   else if(talkKind==='dump'&&/idea|sometime|later|maybe/i.test(line)){
-    S.ideas.push({id:uid(),text:line,done:false});sorted.push('Idea: '+line)}});
- }
+ text.split(/\n|;/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+  const r=sortLine(line,{dump:talkKind==='dump',plan:talkKind==='plan',source:label});
+  if(r)sorted.push(r)});
  save();renderAll();closeSheets();
  toast(sorted.length?('Saved to journal · sorted '+sorted.length+' item'+(sorted.length===1?'':'s')):'Saved to your journal')}
 /* ---------- clock / date ---------- */
-function tick(){const d=new Date();let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');
+function tick(){ensureDay(true);const d=new Date();let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');
  const ap=h>=12?'pm':'am';h=h%12||12;
  document.querySelectorAll('.clock').forEach(e=>e.innerHTML=h+':'+m+' <small>'+ap+'</small>');
  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
  const greet=d.getHours()<12?'Good morning':d.getHours()<18?'Good afternoon':'Good evening';
  document.querySelectorAll('.dateLine').forEach(e=>e.textContent=
-  days[d.getDay()]+' · '+months[d.getMonth()]+' '+d.getDate());
+  days[d.getDay()]+' · '+months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear());
  document.querySelectorAll('.greet').forEach(e=>e.innerHTML=greet+', EJ. <em>Here\u2019s the day.</em>')}
 
 /* ---------- final: tap anything -> animated progress sheet ---------- */
@@ -844,9 +975,9 @@ function progressModel(kind,id){
  const M={title:'Progress',sub:'',pct:0,stats:[],bars:[],target:null,targetLabel:'',note:'',radar:false,edit:null};
  if(kind==='today'){const sc=S.habits.filter(x=>x.scored),dn=sc.filter(x=>x.hist[6]).length;
   M.title='Today';M.pct=scorePct();M.sub='Scored habits checked today. Protected time is never scored against you.';
-  M.stats=[[dn+'/'+sc.length,'habits done'],[Math.max(...S.habits.map(x=>x.streak))+' days','best streak'],
-   [S.week[3][3]||scorePct()+'%','wanted by now']];
-  M.bars=S.week.map((d,i)=>({v:i===3?scorePct():d[3],label:d[0],dim:i!==3}));
+  M.stats=[[dn+'/'+sc.length,'habits done'],[Math.max(0,...S.habits.map(x=>x.streak))+' days','best streak'],
+   [scorePct()+'%','so far today']];
+  M.bars=computedWeek().map(d=>({v:d[3],label:d[0],dim:d[4]!==todayKey()}));
   M.target=80;M.targetLabel='strong day 80%';
   M.note=dn===sc.length?'Full day. Every scored habit checked.':
    `You wanted a strong day around 80%. ${sc.length-dn} scored habit${sc.length-dn===1?'':'s'} left — one missed day dents the week, it never zeroes it.`;
@@ -907,10 +1038,10 @@ function progressModel(kind,id){
   M.target=100;M.targetLabel='daily target';
   M.note=M.pct>=100?'Target hit. Nice.':`You wanted ${tgt}. You're at ${cur} — ${100-M.pct}% of the way still to go.`;
   M.edit=()=>editWidget(id)}
- if(kind==='day'){const d=S.week[id];if(!d)return M;const pct=id===3?scorePct():d[3];
-  M.title=d[0]+' '+d[1];M.pct=pct;M.sub=d[2].replace(/<[^>]+>/g,'');
-  M.stats=[[pct+'%','day score'],[id===3?'today':(pct?'done':'ahead'),'status'],['80%','strong day']];
-  M.bars=S.week.map((w,i)=>({v:i===3?scorePct():w[3],label:w[0],dim:i!==id}));
+ if(kind==='day'){const wk=computedWeek(),d=wk[id];if(!d)return M;const pct=d[3];
+  M.title=d[0]+' '+d[1];M.pct=pct;M.sub=(d[2]||'').replace(/<[^>]+>/g,'')||prettyKey(d[4]);
+  M.stats=[[pct+'%','day score'],[d[4]===todayKey()?'today':(pct?'done':'ahead'),'status'],['80%','strong day']];
+  M.bars=wk.map((w,i)=>({v:w[3],label:w[0],dim:i!==id}));
   M.target=80;M.targetLabel='strong day 80%';
   M.note='Week view: each bar is a day, the dashed line is a strong day. One low day never zeroes the week.'}
  if(kind==='block'){const b=S.blocks.find(x=>x.id===id);if(!b)return M;
@@ -997,15 +1128,239 @@ function startDrag(e,card){if(e.target.closest('button'))return;e.preventDefault
  document.addEventListener('pointermove',move);
  document.addEventListener('pointerup',up)}
 
+/* ---------- Dec 29 2026 flight build: day rollover, day log, calendar,
+   Someday/Maybe, on-device Chester sorter, progress visuals ----------
+   Data additions (all inside the existing synced blob, non-destructive):
+   - S.currentDate 'YYYY-MM-DD' (local) — the day the live counters belong to
+   - S.dayLog { 'YYYY-MM-DD': snapshot } — one kept record per day
+   - S.calendarEvents [{id,date,time,end,name,sub,prot,chip}]
+   - S.someday [{id,text,done,source,url,note,addedBy,createdAt}]
+     Chester adds Instagram/AI-email items by appending that shape to
+     S.someday in the shared blob (Money stays read-only for Chester).
+   - S.chat [{id,role,text,at}] — on-device sorter transcript, no LLM key. */
+function pad2(n){return String(n).padStart(2,'0')}
+function dateKey(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function todayKey(){return dateKey(new Date())}
+function parseKey(k){const p=String(k||'').split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1)}
+function addDaysKey(k,n){const d=parseKey(k);d.setDate(d.getDate()+n);return dateKey(d)}
+function diffDays(a,b){return Math.round((parseKey(b)-parseKey(a))/86400000)}
+function prettyKey(k){return parseKey(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
+function shortKey(k){return parseKey(k).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function eventsOn(k){return (S.calendarEvents||[]).filter(e=>e.date===k)
+ .sort((a,b)=>String(a.time).localeCompare(String(b.time)))}
+function buildSnapshot(k){
+ return {date:k,score:scorePct(),
+  habits:S.habits.map(h=>({id:h.id,name:h.name,done:!!h.hist[6],scored:!!h.scored,streak:h.streak})),
+  goals:S.goals.map(g=>({id:g.id,name:g.name,pct:g.pct,status:g.status})),
+  water:{n:S.water.n,target:S.water.target},sleep:{h:S.sleep.h,target:S.sleep.target},
+  move:{min:S.move.min,target:S.move.target},reading:{pages:S.reading.pages,target:S.reading.target,book:S.reading.book||''},
+  mood:{mood:S.mood.mood||'',energy:S.mood.energy||''},
+  subjects:S.subjects.map(x=>({name:x.name,done:x.done||0,minutes:x.minutes})),
+  plan:S.blocks.map(b=>({time:b.time,name:b.name,sub:b.sub||'',prot:!!b.prot})),
+  events:eventsOn(k).map(e=>({time:e.time,end:e.end||'',name:e.name,sub:e.sub||''})),
+  journal:S.journal.filter(j=>j.dateKey===k).map(j=>({date:j.date,text:j.text})),
+  todosDone:S.todos.filter(t=>t.done).length,todosTotal:S.todos.length,
+  somedayTotal:(S.someday||[]).filter(t=>!t.done).length,
+  updatedAt:new Date().toISOString()}}
+function snapshotToday(){if(!S||!S.dayLog)return;
+ if(!S.currentDate)S.currentDate=todayKey();
+ if(S.currentDate===todayKey())S.dayLog[todayKey()]=buildSnapshot(todayKey())}
+function ensureDay(rerender){
+ const today=todayKey();
+ if(!S.currentDate){S.currentDate=today;snapshotToday();return false}
+ if(S.currentDate===today)return false;
+ if(S.currentDate>today)return false; // clock moved backwards: never wipe
+ const elapsed=diffDays(S.currentDate,today);
+ if(!S.dayLog[S.currentDate])S.dayLog[S.currentDate]=buildSnapshot(S.currentDate); // archive last active day as-is
+ for(let i=1;i<elapsed&&i<=62;i++){const k=addDaysKey(S.currentDate,i);
+  if(!S.dayLog[k])S.dayLog[k]={date:k,score:0,habits:S.habits.map(h=>({id:h.id,name:h.name,done:false,scored:!!h.scored,streak:0})),
+   goals:[],water:{n:0,target:S.water.target},sleep:{h:0,target:S.sleep.target},move:{min:0,target:S.move.target},
+   reading:{pages:0,target:S.reading.target,book:''},mood:{mood:'',energy:''},subjects:[],plan:[],events:eventsOn(k),
+   journal:[],todosDone:0,todosTotal:S.todos.length,somedayTotal:(S.someday||[]).length,note:'No entry logged this day.'}}
+ S.habits.forEach(h=>{
+  const wasDone=!!h.hist[6];
+  h.hist=elapsed>=7?[0,0,0,0,0,0,0]:[...h.hist.slice(elapsed),...Array(elapsed).fill(0)];
+  h.hist14=elapsed>=14?Array(14).fill(0):[...h.hist14.slice(elapsed),...Array(elapsed).fill(0)];
+  if(elapsed>1||!wasDone)h.streak=0});
+ S.water.n=0;S.move.min=0;S.reading.pages=0;S.sleep.h=0;S.mood={mood:'',energy:''};
+ S.subjects.forEach(x=>x.done=0);
+ S.currentDate=today;snapshotToday();
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(window.EJ_SYNC)EJ_SYNC.schedulePush();
+ if(rerender){renderAll();tick()}
+ return true}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureDay(true)});
+window.addEventListener('focus',()=>ensureDay(true));
+
+/* week + progress (computed from the real calendar + day log, never hard-coded) */
+function weekKeys(anchor){const d=parseKey(anchor||todayKey());
+ const dow=(d.getDay()+6)%7; // Monday = 0
+ return Array.from({length:7},(_,i)=>addDaysKey(dateKey(d),i-dow))}
+function dayScore(k){if(k===todayKey())return scorePct();
+ const e=S.dayLog&&S.dayLog[k];return e?e.score||0:0}
+function computedWeek(){return weekKeys(todayKey()).map(k=>{
+ const d=parseKey(k),ev=eventsOn(k)[0],e=S.dayLog&&S.dayLog[k];
+ const label=k===todayKey()?(ev?esc(ev.name):'Today'):
+  ev?esc(ev.name):(e&&e.journal&&e.journal.length?'Journal logged':(e?'Logged':''));
+ return [d.toLocaleDateString('en-US',{weekday:'short'}),d.getDate(),label,dayScore(k),k]})}
+function lastDays(n){return Array.from({length:n},(_,i)=>addDaysKey(todayKey(),i-(n-1)))}
+function ringHTML(pct,label){pct=Math.max(0,Math.min(100,Math.round(pct)));
+ return `<div class="miniring"><div class="ringmini" style="background:conic-gradient(var(--accent) ${pct*3.6}deg,rgba(255,255,255,.1) 0)"><span>${pct}%</span></div><p>${esc(label)}</p></div>`}
+function renderProgressCard(){
+ const days=lastDays(14),scores=days.map(dayScore);
+ const week=weekKeys(todayKey()).filter(k=>k<=todayKey());
+ const weekPct=week.length?Math.round(week.reduce((a,k)=>a+dayScore(k),0)/week.length):0;
+ const act=S.goals.filter(g=>g.status==='active');
+ const goalPct=act.length?Math.round(act.reduce((a,g)=>a+(g.pct||0),0)/act.length):0;
+ const habitWeek=S.habits.length?Math.round(S.habits.reduce((a,h)=>a+habitPct(h),0)/S.habits.length):0;
+ fill('progressCard',`<div class="ringrow">${ringHTML(scorePct(),'today')}${ringHTML(weekPct,'this week')}${ringHTML(goalPct,'goals avg')}</div>
+  <div class="minibars">${days.map((k,i)=>`<div class="col ${k===todayKey()?'':'dim'}" title="${esc(prettyKey(k))}: ${scores[i]}%">
+   <i style="--h:${Math.max(4,scores[i]*0.62)}px;height:${Math.max(4,scores[i]*0.62)}px;animation-delay:${i*45}ms"></i>
+   <span>${i===13?'today':parseKey(k).toLocaleDateString('en-US',{weekday:'narrow'})}</span></div>`).join('')}</div>
+  <p class="note" style="font-size:12px;margin-top:10px">Last 14 days · habits ${habitWeek}% this week · tap a day in the log to see everything.</p>
+  ${S.habits.slice(0,4).map(h=>`<div style="margin-top:9px"><div class="label" style="text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--muted)"><span>${esc(h.name)}</span><span>${h.streak}-day streak</span></div>${pbar(habitPct(h),h.hist.reduce((a,b)=>a+b,0)+'/7 days')}</div>`).join('')}`)}
+
+/* day log */
+function logEntryHTML(k,open){const e=S.dayLog[k];if(!e)return '';
+ const done=(e.habits||[]).filter(h=>h.done),missed=(e.habits||[]).filter(h=>!h.done&&h.scored);
+ return `<details class="logday" ${open?'open':''}><summary>
+  <div class="ringmini" style="flex:0 0 44px;background:conic-gradient(var(--accent) ${(e.score||0)*3.6}deg,rgba(255,255,255,.1) 0)"><span style="background:rgba(10,12,30,.85);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center">${e.score||0}%</span></div>
+  <div style="flex:1;min-width:0"><b>${esc(prettyKey(k))}${k===todayKey()?' · today':''}</b>
+  <div style="font-size:12px;color:var(--faint)">${done.length} habits done · water ${e.water?e.water.n:0}/${e.water?e.water.target:8} · sleep ${e.sleep?e.sleep.h:0}h${e.note?' · '+esc(e.note):''}</div></div>
+  <span style="color:var(--accent);font-weight:800">›</span></summary>
+  <div class="body">
+  ${done.length?`<p><b>Done:</b> ${done.map(h=>esc(h.name)).join(', ')}</p>`:''}
+  ${missed.length?`<p><b>Missed (scored):</b> ${missed.map(h=>esc(h.name)).join(', ')}</p>`:''}
+  <p><b>Water</b> ${e.water?e.water.n:0}/${e.water?e.water.target:8} · <b>Sleep</b> ${e.sleep?e.sleep.h:0}h · <b>Move</b> ${e.move?e.move.min:0} min · <b>Reading</b> ${e.reading?e.reading.pages:0} pg${e.mood&&(e.mood.mood||e.mood.energy)?` · <b>Check-in</b> ${esc([e.mood.mood,e.mood.energy].filter(Boolean).join(' / '))}`:''}</p>
+  ${(e.subjects||[]).some(x=>x.done)?`<p><b>Focus:</b> ${e.subjects.filter(x=>x.done).map(x=>esc(x.name)+' '+x.done+'/'+x.minutes+'m').join(' · ')}</p>`:''}
+  ${(e.events||[]).length?`<p><b>Calendar:</b> ${e.events.map(x=>esc(x.time+' '+x.name)).join(' · ')}</p>`:''}
+  ${(e.plan||[]).length?`<p><b>Plan:</b> ${e.plan.map(x=>esc(x.time+' '+x.name)).join(' · ')}</p>`:''}
+  ${(e.goals||[]).length?`<p><b>Goals:</b> ${e.goals.map(g=>esc(g.name)+' '+g.pct+'%').join(' · ')}</p>`:''}
+  ${(e.journal||[]).map(j=>`<p style="margin-top:8px"><b>${esc(j.date)}:</b> ${esc(j.text)}</p>`).join('')}
+  </div></details>`}
+function renderLog(){const keys=Object.keys(S.dayLog||{}).sort().reverse();
+ fill('logMini',keys.slice(0,3).map((k,i)=>logEntryHTML(k,i===0)).join('')||
+  '<p class="note">Your first day log starts today.</p>');
+ fill('logFull',keys.map((k,i)=>logEntryHTML(k,i===0)).join('')||
+  '<p class="note">No days logged yet — today will be the first.</p>')}
+
+/* calendar */
+let calSelected=null;
+function openCalendar(){calSelected=calSelected||todayKey();renderCalendar();openSheet('calendarSheet')}
+function selectCalDay(k){calSelected=k;renderCalendar()}
+function parseTimeToMin(t){const m=String(t||'').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?$/i);
+ if(!m)return 9*60;let h=+m[1];const min=+(m[2]||0),ap=(m[3]||'').toLowerCase();
+ if((ap==='pm'||ap==='p')&&h<12)h+=12;if((ap==='am'||ap==='a')&&h===12)h=0;return h*60+min}
+function googleCalLink(e){const start=parseTimeToMin(e.time);
+ const end=e.end?parseTimeToMin(e.end):start+60;
+ const fmt=(k,min)=>{const d=parseKey(k);d.setMinutes(min);
+  return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'T'+pad2(d.getHours())+pad2(d.getMinutes())+'00'};
+ return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.name)+
+  '&dates='+fmt(e.date,start)+'/'+fmt(e.date,Math.max(end,start+15))+
+  (e.sub?'&details='+encodeURIComponent(e.sub):'')}
+function renderCalendar(){const sel=calSelected||todayKey(),wk=weekKeys(sel),evs=eventsOn(sel);
+ fill('calendar',`
+  <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+   <button class="pillbtn" onclick="selectCalDay(addDaysKey('${sel}',-7))">‹ Week</button>
+   <input type="date" value="${sel}" style="flex:1;min-width:150px" onchange="selectCalDay(this.value)">
+   <button class="pillbtn" onclick="selectCalDay(todayKey())">Today</button>
+   <button class="pillbtn" onclick="selectCalDay(addDaysKey('${sel}',7))">Week ›</button></div>
+  <div class="calstrip">${wk.map(k=>{const d=parseKey(k);return `<button class="${k===sel?'on':''}" onclick="selectCalDay('${k}')">
+   <span class="d">${d.toLocaleDateString('en-US',{weekday:'short'})}</span><span class="n">${d.getDate()}</span>
+   ${eventsOn(k).length?'<span class="dot"></span>':'<span class="dot" style="background:transparent"></span>'}</button>`}).join('')}</div>
+  <div class="label">${esc(prettyKey(sel))}${sel===todayKey()?' · today':''}</div>
+  ${evs.length?evs.map(e=>`<div class="block ${e.prot?'protected':''}"><time>${esc(e.time)}${e.end?'–'+esc(e.end):''}</time>
+   <div class="what">${esc(e.name)}<small>${esc(e.sub||'')}</small></div>
+   ${e.chip?`<span class="chip">${esc(e.chip)}</span>`:''}
+   <a class="pillbtn" style="text-decoration:none" href="${googleCalLink(e)}" target="_blank" rel="noopener">Google Calendar</a>
+   ${edBtns('calendarEvents',e.id)}</div>`).join(''):
+   '<p class="note" style="margin:12px 0">No calendar events this day. Your daily plan template still shows on Today.</p>'}
+  <button class="addbtn" style="display:block" onclick="addCalendarEvent('${sel}')">+ Add event ${sel===todayKey()?'today':'on '+esc(shortKey(sel))}</button>
+  <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+   <button class="pillbtn" onclick="exportICS()">Export .ics</button>
+   <span class="note" style="font-size:12px;align-self:center">Two-way Google sync needs the old Apps Script link — not connected in this build.</span></div>`)}
+function addCalendarEvent(k){calSelected=k||todayKey();
+ const x={id:uid(),date:calSelected,time:'12:00p',end:'',name:'New event',sub:'',chip:'',prot:false};
+ S.calendarEvents.push(x);save();renderAll();
+ editSheet('Add calendar event',SCHEMAS.calendarEvents.fields(x),v=>{SCHEMAS.calendarEvents.apply(x,v);calSelected=x.date})}
+function exportICS(){const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EJ Life Dashboard//EN'];
+ (S.calendarEvents||[]).forEach(e=>{const st=parseTimeToMin(e.time),en=e.end?parseTimeToMin(e.end):st+60;
+  const fmt=min=>{const d=parseKey(e.date);d.setMinutes(min);
+   return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'T'+pad2(d.getHours())+pad2(d.getMinutes())+'00'};
+  lines.push('BEGIN:VEVENT','UID:'+e.id+'@life-dashboard','DTSTART:'+fmt(st),'DTEND:'+fmt(Math.max(en,st+15)),
+   'SUMMARY:'+String(e.name).replace(/\n/g,' '),'DESCRIPTION:'+String(e.sub||'').replace(/\n/g,' '),'END:VEVENT')});
+ lines.push('END:VCALENDAR');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar'}));
+ a.download='life-dashboard-calendar.ics';a.click();toast('Calendar .ics downloaded')}
+
+/* shared sorter (Talk brain dump + Chester chat): words saved first by caller */
+function sortLine(line,opts){opts=opts||{};line=String(line||'').trim();if(!line)return null;
+ let m;
+ if(m=line.match(/^todo:\s*(.+)$/i)){S.todos.push({id:uid(),text:m[1].trim(),done:false});return 'To-do: '+m[1].trim()}
+ if(m=line.match(/^someday(?:\/maybe)?\s*:\s*(.+)$/i)){addSomeday(m[1].trim(),opts.source||'Brain dump');return 'Someday/Maybe: '+m[1].trim()}
+ if(m=line.match(/^idea:\s*(.+)$/i)){S.ideas.push({id:uid(),text:m[1].trim(),done:false});return 'Idea: '+m[1].trim()}
+ if(m=line.match(/^(tomorrow|today)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm|a|p)?)\s+(.+)$/i)){
+  const k=m[1].toLowerCase()==='tomorrow'?addDaysKey(todayKey(),1):todayKey();
+  S.calendarEvents.push({id:uid(),date:k,time:m[2].replace(/\s+/g,''),end:'',name:m[3].trim(),sub:'From '+(opts.source||'sorter')});
+  return 'Calendar '+shortKey(k)+' '+m[2]+': '+m[3].trim()}
+ if(m=line.match(/^(\d{1,2}(?::\d{2})?\s*(?:am|pm|a|p))\s*[-–:]?\s+(.+)$/i)){
+  if(opts.plan){S.blocks.push({id:uid(),time:m[1].replace(/\s+/g,''),name:m[2].trim(),sub:'From Talk my plan'})}
+  else S.calendarEvents.push({id:uid(),date:todayKey(),time:m[1].replace(/\s+/g,''),end:'',name:m[2].trim(),sub:'From '+(opts.source||'sorter')});
+  return (opts.plan?'Plan block ':'Calendar today ')+m[1]+': '+m[2].trim()}
+ if(/\b(someday|some day|maybe later|sometime|later)\b/i.test(line)&&opts.dump){
+  addSomeday(line,opts.source||'Brain dump');return 'Someday/Maybe: '+line}
+ if(/\bidea\b/i.test(line)&&opts.dump){S.ideas.push({id:uid(),text:line,done:false});return 'Idea: '+line}
+ if(opts.dump){S.todos.push({id:uid(),text:line,done:false});return 'To-do: '+line}
+ return null}
+function addSomeday(text,source,url,note){S.someday.push({id:uid(),text:String(text).trim(),done:false,
+ source:source||'',url:url||'',note:note||'',addedBy:source&&/chester/i.test(source)?'Chester':'EJ',
+ createdAt:new Date().toISOString()})}
+
+/* Chester on-device sorter chat (no LLM, no key — labelled as such in UI) */
+function chatReply(text){const t=text.trim(),low=t.toLowerCase();
+ if(/^(hi|hey|hello)\b/.test(low))return 'Hey EJ. Tell me a to-do, a someday/maybe, a plan time, or ask how you are doing.';
+ if(/how am i doing|progress|summary|score/.test(low)){
+  const sc=S.habits.filter(h=>h.scored),dn=sc.filter(h=>h.hist[6]).length;
+  const open=S.todos.filter(x=>!x.done).length,sd=S.someday.filter(x=>!x.done).length;
+  return `Today you are at ${scorePct()}% (${dn}/${sc.length} scored habits). Water ${S.water.n}/${S.water.target}. ${open} open to-dos, ${sd} someday/maybe items. Full picture is in the Day log.`}
+ if(/water|drank|glass/.test(low)&&!/todo|someday/.test(low)){
+  S.water.n=Math.min(S.water.target,S.water.n+1);return `Water logged: ${S.water.n}/${S.water.target} glasses.`}
+ const check=low.match(/^(?:check|did|done:?)\s+(.+)$/);
+ if(check){const h=S.habits.find(x=>x.name.toLowerCase().includes(check[1].replace(/[^a-z ]/g,'').trim().split(' ')[0]));
+  if(h){if(!h.hist[6])toggleHabitSilent(h);return h.name+' checked for today. Score is now '+scorePct()+'%.'}}
+ const lines=t.split(/\n|;/).map(x=>x.trim()).filter(Boolean),sorted=[];
+ lines.forEach(line=>{const r=sortLine(line,{dump:true,source:'Chester chat'});if(r)sorted.push(r)});
+ if(sorted.length)return 'Saved and sorted — '+sorted.join(' · ');
+ return 'Saved to your journal. Try “todo: …”, “someday: …”, “tomorrow 3pm Guitar”, or “how am I doing?”'}
+function toggleHabitSilent(h){h.hist[6]=1;h.hist14[13]=1;h.streak=(h.streak||0)+1}
+function sendChat(inputId){const el=document.getElementById(inputId);if(!el)return;
+ const text=el.value.trim();if(!text){el.focus();return}el.value='';
+ S.journal.unshift({id:uid(),date:shortKey(todayKey())+' · Chester chat',dateKey:todayKey(),text});
+ S.chat.push({id:uid(),role:'me',text,at:new Date().toISOString()});
+ const reply=chatReply(text);
+ S.chat.push({id:uid(),role:'bot',text:reply,at:new Date().toISOString()});
+ if(S.chat.length>120)S.chat=S.chat.slice(-120);
+ save();renderAll();toast('Saved')}
+function chatChip(prefix){openSheet('chatSheet');
+ const el=document.getElementById('chatInput');if(el){el.value=prefix;el.focus()}}
+function renderChat(){fill('chatLog',(S.chat||[]).slice(-40).map(m=>
+ `<div class="msg2 ${m.role==='me'?'me':'bot'}">${esc(m.text)}</div>`).join('')||
+ '<div class="msg2 bot">Hey EJ — tell me what to save or ask how today is going.</div>');
+ document.querySelectorAll('.chatlog').forEach(el=>el.scrollTop=el.scrollHeight)}
+
 /* ---------- master render ---------- */
 function renderAll(){renderHero();renderBlocks();renderHabits();renderGoals();renderMoney();renderAreas();
  renderRhythm();renderLinks();renderJournal();renderSubjects();renderWeek();renderGrid();renderReview();
  renderSettings();renderWidgets();renderWidgetPicker();
- fill('todos',listHTML('todos'));fill('ideas',listHTML('ideas'));
+ fill('todos',listHTML('todos'));fill('ideas',listHTML('ideas'));fill('someday',listHTML('someday'));
+ renderProgressCard();renderLog();renderCalendar();renderChat();
  document.querySelectorAll('.habitCount').forEach(e=>e.textContent=S.habits.length);
  document.querySelectorAll('.goalCount').forEach(e=>e.textContent=S.goals.filter(g=>g.status==='active').length);
  applyOrder();renderHandles()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 document.addEventListener('DOMContentLoaded',()=>{
+ ensureDay(false);
  document.body.classList.toggle('editing',!!S.editing);
  document.querySelectorAll('.editToggle').forEach(b=>{b.classList.toggle('on',!!S.editing);
   b.innerHTML=SVG.sliders+(S.editing?' Done':' Edit')});
