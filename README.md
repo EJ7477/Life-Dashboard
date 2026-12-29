@@ -5,9 +5,16 @@ deployed on Netlify. Data lives in the browser (localStorage `life-dash-final`)
 and, once signed in, syncs to Supabase (see `sync-final.js`).
 
 ## Layout
-- `index.html` — the current dashboard (Dec 24, 2026 redesign, Version E):
-  one-screen widget wall, progress bars/percentages everywhere, tap-anything
-  progress sheets, full edit mode with drag-reorder, custom colors, widgets.
+- `index.html` — the current dashboard (Dec 24, 2026 redesign, Version E;
+  Dec 29, 2026 flight build): one-screen widget wall, progress
+  bars/percentages/rings everywhere, tap-anything progress sheets, full edit
+  mode with drag-reorder, custom colors, widgets, real daily rollover with a
+  kept day log (`S.dayLog`), an editable calendar (`S.calendarEvents`, Google
+  Calendar add-links + .ics export), one brain dump (Talk card), a
+  Someday/Maybe list (`S.someday` — Chester appends
+  `{id,text,done,source,url,note,addedBy,createdAt}` items there for
+  Instagram videos / AI-email tasks), and an on-device Chester sorter chat
+  (no LLM key in the frontend; a real model chat needs a backend EJ approves).
 - `login.html` + `config.js` + `sync-final.js` — Supabase login and sync.
   `config.js` holds only the publishable key (public by design; row-level
   security protects the data). Never commit passwords or secret keys.
